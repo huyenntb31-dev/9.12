@@ -1,0 +1,2414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Future Check-in – HP-912 – Flight HP-912</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --navy-deep: #0b2545;
+      --navy-mid: #133b6a;
+      --sky-tech: #0ea5e9;
+      --sky-soft: #e0f2fe;
+      --amber-gate: #f59e0b;
+      --emerald-ready: #10b981;
+      --bg-slate: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-slate);
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Nền sân bay tương lai với lưới công nghệ và đường bay nhẹ */
+    .airport-bg {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.16), transparent 34%),
+        linear-gradient(155deg, #07192f 0%, #0b2545 48%, #10325d 100%);
+    }
+
+    /* Nền phòng chờ sáng sủa, hiện đại */
+    .lounge-bg {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.28), transparent 40%),
+        radial-gradient(circle at 12% 85%, rgba(251, 191, 36, 0.18), transparent 38%),
+        linear-gradient(160deg, #0b2545 0%, #103563 52%, #1d4e89 100%);
+    }
+
+    /* Nền phiếu tự đánh giá giống hình mẫu */
+    .eval-sheet-bg {
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.9), transparent 40%),
+        radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.8), transparent 38%),
+        linear-gradient(180deg, #b8e3fa 0%, #dff2fd 35%, #eef8ff 72%, #cde8fb 100%);
+    }
+
+    .airport-grid-overlay {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Chuyển cảnh mượt giữa các màn hình */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-enter {
+      animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hiệu ứng máy bay cất cánh nhẹ */
+    @keyframes floatPlane {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-10px) rotate(-4deg); }
+    }
+    .float-plane {
+      animation: floatPlane 4s ease-in-out infinite;
+    }
+
+    /* Hiệu ứng đèn trạng thái "ĐANG MỞ" */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    /* Hiệu ứng phát sáng khi kéo thẻ vào ngăn vali */
+    .dropzone-active-has {
+      border-color: #059669 !important;
+      background-color: rgba(16, 185, 129, 0.14) !important;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22), inset 0 0 24px rgba(16, 185, 129, 0.10);
+      transform: scale(1.015);
+    }
+    .dropzone-active-need {
+      border-color: #d97706 !important;
+      background-color: rgba(245, 158, 11, 0.16) !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24), inset 0 0 24px rgba(245, 158, 11, 0.10);
+      transform: scale(1.015);
+    }
+
+    .drag-handle {
+      touch-action: none;
+      cursor: grab;
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: rotate(2deg) scale(1.04);
+      box-shadow: 0 20px 38px rgba(11, 37, 69, 0.28);
+      opacity: 0.96;
+      max-width: 340px;
+      width: 86vw;
+    }
+
+    .ticket-perforation {
+      position: relative;
+      border-top: 2px dashed rgba(255, 255, 255, 0.24);
+    }
+    .ticket-perforation::before,
+    .ticket-perforation::after {
+      content: '';
+      position: absolute;
+      top: -13px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #ffffff;
+    }
+    .ticket-perforation::before { left: -36px; }
+    .ticket-perforation::after { right: -36px; }
+
+    @keyframes stampIn {
+      0% { transform: scale(2.1) rotate(-14deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    .stamp-badge {
+      animation: stampIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(360px) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: 0;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+
+    .btn-aviation {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-aviation:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-aviation:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+    .btn-aviation:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+      transition: all 0.2s ease;
+    }
+    .btn-amber:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(217, 119, 6, 0.42);
+    }
+
+    .btn-lounge-pulse {
+      animation: pulseGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45), 0 10px 25px rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0), 0 14px 28px rgba(5, 150, 105, 0.45); }
+    }
+
+    .fit-frame-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .fit-frame-contain {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+
+    @keyframes suitcasePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.035); }
+      100% { transform: scale(1); }
+    }
+    .suitcase-pop {
+      animation: suitcasePop 0.28s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900">
+  <div id="toast-container" class="fixed top-4 right-4 z-[10000] flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
+  <div id="student-app-root" class="min-h-screen flex flex-col"></div>
+  <script>window.__STUDENT_CONFIG__ = {"id":"hp912-official","title":"Future Check-in – HP-912","subtitle":"Hành trang cất cánh – Check-in tương lai","flightCode":"HP-912","schoolName":"Trường THCS Hiệp Phú","className":"Lớp 9/12","departureLabel":"Khởi hành: Tuổi 15","tagline":"Mỗi ước mơ một đôi cánh • Mỗi lựa chọn một hành trình","timerSeconds":60,"updatedAt":"2026-12-23T08:37:04.765Z","gates":[{"id":"g1","code":"A01","title":"Trung học phổ thông chuyên","desc":"Định hướng phát triển chuyên sâu môn năng khiếu","icon":"award","color":"indigo","enabled":true,"isUndecided":false},{"id":"g2","code":"A02","title":"Trung học phổ thông","desc":"Lộ trình học tập phổ thông đa dạng môi trường","icon":"school","color":"sky","enabled":true,"isUndecided":false},{"id":"g3","code":"A03","title":"Giáo dục thường xuyên","desc":"Học văn hóa cấp THPT linh hoạt, cơ hội học tiếp rộng mở","icon":"book","color":"emerald","enabled":true,"isUndecided":false},{"id":"g4","code":"A04","title":"Giáo dục nghề nghiệp","desc":"Trung học nghề, trung cấp và các cơ sở GDNN khác","icon":"wrench","color":"amber","enabled":true,"isUndecided":false},{"id":"g5","code":"WAIT","title":"Em vẫn đang cân nhắc","desc":"","icon":"compass","color":"slate","enabled":true,"isUndecided":true}],"items":[{"id":"it3","icon":"book","title":"Năng lực học tập","desc":"Em có nền tảng học tập đáp ứng hướng đi dự kiến."},{"id":"it4","icon":"bulb","title":"Kỹ năng và phẩm chất","desc":"Em có kỹ năng, sự kiên trì và tinh thần tự học cần thiết."},{"id":"it5","icon":"search","title":"Thông tin điểm đến","desc":"Em hiểu chương trình học, yêu cầu tuyển sinh và cơ hội học tiếp."},{"id":"it6","icon":"home","title":"Điều kiện thực tế","desc":"Em đã cân nhắc chi phí, đi lại và điều kiện học tập."},{"id":"it7","icon":"users","title":"Sự đồng hành của gia đình","desc":"Em đã trao đổi và được người thân lắng nghe, hỗ trợ."},{"id":"it8","icon":"grad","title":"Lời khuyên từ thầy cô","desc":"Em đã chủ động tham vấn thầy cô về hướng đi của mình."}],"companion":{"prompt":"Trước khi chuyến bay HP–912 cất cánh, em đã trao đổi và nhận được sự đồng hành từ gia đình hoặc thầy cô về lựa chọn này chưa?","readyTitle":"Đã nhận được sự đồng hành","readyDesc":"Em đã trao đổi và được người thân, thầy cô lắng nghe, ủng hộ và cùng đồng hành trên hành trình này.","pendingTitle":"Chưa nhận được sự đồng hành","pendingDesc":"Em và người thân chưa thống nhất được hướng đi, hoặc em chưa có dịp trao đổi và muốn được tham vấn thêm."},"audio":{"airport":"","bgm":"","drop":"","ready":"","pending":""},"images":{"logo":"","banner":"","loginBg":""},"sheet":{"webhookUrl":"https://script.google.com/macros/s/AKfycbxfmbE3sdltGBqRABkOyRmxoIr_q43azmvjnD7vHDiSaP8NU7K9OctLYVgozBGZ68C7SA/exec","autoSend":true,"allowDownload":true}};</script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Biểu tượng SVG nội tuyến sắc nét (tương thích hoàn toàn với html2canvas) ----------
+      const ICONS = {
+        plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>',
+        award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+        school: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17"/><path d="m4 6 8-4 8 4"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>',
+        book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        wrench: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+        compass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+        heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+        star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>',
+        search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+        home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+        users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        grad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+        checkCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        boxPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><line x1="19" y1="13" x2="19" y2="19"/><line x1="16" y1="16" x2="22" y2="16"/></svg>',
+        grip: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        volumeOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+        volumeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+        plusCircle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+        check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polyline points="20 6 9 17 4 12"/></svg>',
+        arrowRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+        arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+        download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+        upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+        refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
+        x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+        signpost: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 3v3"/><path d="M18.5 13h-13L2 9.5 5.5 6h13L22 9.5Z"/><path d="M12 13v8"/><path d="M12 21h4"/><path d="M12 21H8"/></svg>',
+        chatBubble: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+        clipboardCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+        coffee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>'
+      };
+
+      // Danh sách 5 tiêu chí Phiếu tự đánh giá cá nhân theo đúng hình mẫu
+      const SELF_EVAL_ITEMS = [
+        {
+          id: 'ev1',
+          num: 1,
+          text: 'Em nhận diện được sở thích, thế mạnh và những hành trang bản thân cần bổ sung.',
+          iconType: 'userHeart'
+        },
+        {
+          id: 'ev2',
+          num: 2,
+          text: 'Em hiểu rõ hơn về các hướng học tập, nghề nghiệp sau THCS.',
+          iconType: 'signpost'
+        },
+        {
+          id: 'ev3',
+          num: 3,
+          text: 'Em biết chủ động tham vấn, lắng nghe và tiếp nhận ý kiến của người thân, thầy cô.',
+          iconType: 'chat'
+        },
+        {
+          id: 'ev4',
+          num: 4,
+          text: 'Em biết cân nhắc thông tin và kết quả tham vấn để xác định hướng đi dự kiến phù hợp với bản thân.',
+          iconType: 'clipboard'
+        },
+        {
+          id: 'ev5',
+          num: 5,
+          text: 'Em xác định được việc làm cụ thể để chuẩn bị cho hướng đi và có trách nhiệm với lựa chọn của mình.',
+          iconType: 'rocket'
+        }
+      ];
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          success: 'bg-emerald-600 text-white border-emerald-400',
+          warning: 'bg-amber-500 text-white border-amber-300',
+          error: 'bg-rose-600 text-white border-rose-400',
+          info: 'bg-[#0b2545] text-white border-sky-400/60'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-[-8px] ${colors[type] || colors.info}`;
+        toast.innerHTML = `<span class="flex-1 leading-snug">${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', 'translate-y-[-8px]');
+        });
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-[-8px]');
+          setTimeout(() => toast.remove(), 320);
+        }, 3400);
+      }
+
+      class ExternalAudioEngine {
+        constructor(audioUrls) {
+          this.enabled = true;
+          this.urls = audioUrls || {};
+          this.bgmEl = null;
+          this.unlocked = false;
+          this.ctx = null;
+        }
+        getCtx() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              try { this.ctx = new AudioCtx(); } catch (e) {}
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            try { this.ctx.resume(); } catch (e) {}
+          }
+          return this.ctx;
+        }
+        playTone(freq, duration, type = 'sine', startOffset = 0, vol = 0.12) {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime + startOffset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        }
+        playSynth(key) {
+          const ctx = this.getCtx();
+          if (!ctx) return;
+          if (key === 'airport') {
+            this.playTone(784, 0.45, 'sine', 0, 0.11);
+            this.playTone(1568, 0.25, 'triangle', 0, 0.03);
+            this.playTone(659.25, 0.65, 'sine', 0.34, 0.12);
+            this.playTone(523.25, 0.85, 'sine', 0.68, 0.1);
+          } else if (key === 'pickup') {
+            this.playTone(420, 0.08, 'sine', 0, 0.08);
+            this.playTone(560, 0.08, 'sine', 0.03, 0.06);
+          } else if (key === 'drop') {
+            this.playTone(360, 0.11, 'triangle', 0, 0.1);
+            this.playTone(620, 0.16, 'sine', 0.05, 0.11);
+          } else if (key === 'return') {
+            this.playTone(480, 0.09, 'sine', 0, 0.07);
+            this.playTone(320, 0.12, 'sine', 0.05, 0.07);
+          } else if (key === 'ready') {
+            this.playTone(523.25, 0.28, 'triangle', 0, 0.12);
+            this.playTone(659.25, 0.28, 'triangle', 0.11, 0.12);
+            this.playTone(783.99, 0.34, 'triangle', 0.22, 0.12);
+            this.playTone(1046.5, 0.85, 'sine', 0.34, 0.15);
+          } else if (key === 'pending') {
+            this.playTone(587.33, 0.32, 'sine', 0, 0.1);
+            this.playTone(440, 0.55, 'sine', 0.26, 0.1);
+          } else if (key === 'warning') {
+            this.playTone(330, 0.14, 'square', 0, 0.04);
+            this.playTone(260, 0.2, 'square', 0.15, 0.04);
+          }
+        }
+        updateUrls(urls) {
+          this.urls = urls || {};
+          if (this.bgmEl) {
+            try { this.bgmEl.pause(); } catch (e) {}
+            this.bgmEl = null;
+          }
+        }
+        unlockAndStartBgm() {
+          this.unlocked = true;
+          this.getCtx();
+          if (!this.enabled || !this.urls.bgm) return;
+          try {
+            if (!this.bgmEl) {
+              this.bgmEl = new Audio(this.urls.bgm);
+              this.bgmEl.loop = true;
+              this.bgmEl.volume = 0.25;
+            }
+            const p = this.bgmEl.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          } catch (e) {}
+        }
+        play(key) {
+          if (!this.enabled) return;
+          const url = this.urls[key];
+          if (url) {
+            try {
+              const el = new Audio(url);
+              el.volume = key === 'airport' ? 0.65 : 0.55;
+              const p = el.play();
+              if (p && typeof p.catch === 'function') {
+                p.catch(() => this.playSynth(key));
+              }
+              return;
+            } catch (e) {}
+          }
+          this.playSynth(key);
+        }
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.bgmEl) {
+            try {
+              if (this.enabled && this.unlocked) {
+                const p = this.bgmEl.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+              } else {
+                this.bgmEl.pause();
+              }
+            } catch (e) {}
+          }
+          return this.enabled;
+        }
+        stopAll() {
+          if (this.bgmEl) {
+            try { this.bgmEl.pause(); this.bgmEl.currentTime = 0; } catch (e) {}
+          }
+        }
+      }
+
+      function generateBarcodeSVG(seedStr) {
+        let hash = 2166136261;
+        for (let i = 0; i < seedStr.length; i++) {
+          hash ^= seedStr.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        let bars = '';
+        let x = 2;
+        const height = 56;
+        while (x < 316) {
+          hash ^= (hash << 13);
+          hash ^= (hash >>> 17);
+          hash ^= (hash << 5);
+          const w = ((Math.abs(hash) % 3) + 1) * 1.4;
+          const gap = ((Math.abs(hash >> 3) % 3) + 1) * 1.25;
+          bars += `<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="${height}" fill="#0f172a" />`;
+          x += w + gap;
+        }
+        return `<svg viewBox="0 0 320 ${height}" preserveAspectRatio="none" class="w-full h-12 sm:h-14 block bg-white rounded-md p-1">${bars}</svg>`;
+      }
+
+      // ---------- LỚP ĐIỀU KHIỂN GAME HỌC SINH ----------
+      class FutureCheckInGame {
+        constructor(rootEl, config, options = {}) {
+          this.root = rootEl;
+          this.config = config;
+          this.isStandalone = !!options.isStandalone;
+          this.onExitAdmin = options.onExitAdmin || null;
+          this.onCompleteTicket = options.onCompleteTicket || null;
+
+          this.audio = new ExternalAudioEngine(config.audio || {});
+          this.timerInterval = null;
+          this.dragState = null;
+
+          this.resetState();
+        }
+
+        resetState() {
+          this.clearTimer();
+          this.state = {
+            screen: 'login', // login | part1 | part2 | part3 | result | lounge | selfEval
+            studentName: '',
+            studentClass: '',
+            selectedGateId: null,
+            nv1School: '',
+            itemsStatus: {},
+            companionChoice: null,
+            consultQuestion: '',
+            timeLeft: Number(this.config.timerSeconds || 0),
+            ticketImgDataUrl: null,
+            uploadStatus: 'idle',
+            uploadMessage: '',
+            completedAt: null,
+            selfEval: {} // ev1..ev5 -> 'good' | 'pass' | 'fail'
+          };
+          (this.config.items || []).forEach(it => {
+            this.state.itemsStatus[it.id] = null;
+          });
+        }
+
+        start() {
+          this.root.classList.remove('hidden');
+          this.render();
+        }
+
+        destroy() {
+          this.clearTimer();
+          this.audio.stopAll();
+          this.root.classList.add('hidden');
+          this.root.innerHTML = '';
+        }
+
+        clearTimer() {
+          if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+          }
+        }
+
+        startPart2Timer() {
+          this.clearTimer();
+          const total = Number(this.config.timerSeconds || 0);
+          if (total <= 0) return;
+          this.state.timeLeft = total;
+          this.timerInterval = setInterval(() => {
+            if (this.state.screen !== 'part2') {
+              this.clearTimer();
+              return;
+            }
+            if (this.state.timeLeft > 0) {
+              this.state.timeLeft -= 1;
+              const badge = this.root.querySelector('#part2-timer-text');
+              const wrap = this.root.querySelector('#part2-timer-wrap');
+              if (badge) badge.textContent = this.formatTime(this.state.timeLeft);
+              if (wrap && this.state.timeLeft <= 10) {
+                wrap.className = wrap.className.replace(/bg-\S+ text-\S+/g, '') + ' bg-rose-500 text-white animate-pulse';
+              }
+            } else {
+              this.clearTimer();
+              this.audio.play('warning');
+              showToast('Hết thời gian check-in nhanh! Em hãy hoàn tất xếp hành trang nhé.', 'warning');
+            }
+          }, 1000);
+        }
+
+        formatTime(sec) {
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        getSelectedGate() {
+          const gates = this.config.gates || [];
+          return gates.find(g => g.id === this.state.selectedGateId) || null;
+        }
+
+        getCounts() {
+          const items = this.config.items || [];
+          let has = 0, need = 0, left = 0;
+          items.forEach(it => {
+            const st = this.state.itemsStatus[it.id];
+            if (st === 'has') has++;
+            else if (st === 'need') need++;
+            else left++;
+          });
+          return { has, need, left, total: items.length };
+        }
+
+        renderTopBar(stepIndex) {
+          const cfg = this.config;
+          const soundIcon = this.audio.enabled ? ICONS.volumeOn : ICONS.volumeOff;
+          const showTimer = stepIndex === 2 && Number(cfg.timerSeconds || 0) > 0;
+
+          const stepLabels = {
+            1: 'Bước 1/3',
+            2: 'Bước 2/3',
+            3: 'Bước 3/3',
+            4: 'Vé điện tử',
+            5: 'Phòng chờ',
+            6: 'Tự đánh giá'
+          };
+
+          return `
+            <header class="sticky top-0 z-30 bg-[#0b2545]/95 backdrop-blur-md text-white border-b border-white/10 shadow-md">
+              <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${cfg.images && cfg.images.logo
+                    ? `<div class="w-9 h-9 rounded-xl bg-white p-1 shrink-0 overflow-hidden"><img src="${escapeHtml(cfg.images.logo)}" alt="Logo" class="fit-frame-contain" onerror="this.style.display='none'"/></div>`
+                    : `<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 p-2 shrink-0 text-white">${ICONS.plane}</div>`
+                  }
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono-tech text-xs sm:text-sm font-bold text-amber-300 tracking-wide">${escapeHtml(cfg.flightCode)}</span>
+                      <span class="hidden sm:inline text-white/30">•</span>
+                      <span class="hidden sm:inline text-xs text-sky-100 truncate">${escapeHtml(this.state.studentName || cfg.schoolName)}</span>
+                    </div>
+                    <p class="text-[11px] text-sky-200/80 truncate">${stepLabels[stepIndex] ? `${stepLabels[stepIndex]} • Hành khách: ${escapeHtml(this.state.studentName)}` : escapeHtml(cfg.schoolName)}</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  ${showTimer ? `
+                    <div id="part2-timer-wrap" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400/20 text-amber-200 border border-amber-300/30 font-mono-tech text-xs sm:text-sm font-bold">
+                      <span class="w-3.5 h-3.5">${ICONS.clock}</span>
+                      <span id="part2-timer-text">${this.formatTime(this.state.timeLeft)}</span>
+                    </div>
+                  ` : ''}
+
+                  <button id="btn-toggle-sound" title="Bật/tắt âm thanh" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center p-2 transition text-white">
+                    ${soundIcon}
+                  </button>
+
+                  ${!this.isStandalone && this.onExitAdmin ? `
+                    <button id="btn-back-admin" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold border border-white/15 transition">
+                      Quản trị
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+
+              ${stepIndex >= 1 && stepIndex <= 3 ? `
+                <div class="max-w-5xl mx-auto px-3 sm:px-5 pb-2">
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <div class="h-1.5 rounded-full ${stepIndex >= 1 ? 'bg-sky-400' : 'bg-white/15'} transition-all"></div>
+                    <div class="h-1.5 rounded-full ${stepIndex >= 2 ? 'bg-amber-400' : 'bg-white/15'} transition-all"></div>
+                    <div class="h-1.5 rounded-full ${stepIndex >= 3 ? 'bg-emerald-400' : 'bg-white/15'} transition-all"></div>
+                  </div>
+                </div>
+              ` : ''}
+            </header>
+          `;
+        }
+
+        // ---------- MÀN HÌNH 0: ĐĂNG NHẬP ----------
+        renderLogin() {
+          const cfg = this.config;
+          const loginBgImg = cfg.images && cfg.images.loginBg;
+          return `
+            <div class="min-h-screen airport-bg relative flex flex-col overflow-hidden">
+              ${loginBgImg ? `
+                <div class="absolute inset-0 opacity-20 pointer-events-none">
+                  <img src="${escapeHtml(loginBgImg)}" alt="" class="fit-frame-cover" onerror="this.style.display='none'" />
+                </div>
+              ` : ''}
+              <div class="absolute inset-0 airport-grid-overlay pointer-events-none"></div>
+
+              <div class="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-sky-100 text-xs font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+                  <span>FUTURE AIRPORT • ĐANG MỞ CỬA CHECK-IN</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-toggle-sound" title="Âm thanh" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white p-2 border border-white/15 transition">
+                    ${this.audio.enabled ? ICONS.volumeOn : ICONS.volumeOff}
+                  </button>
+                  ${!this.isStandalone && this.onExitAdmin ? `
+                    <button id="btn-back-admin" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition">
+                      ← Quản trị GV
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-6">
+                <div class="w-full max-w-md screen-enter">
+                  <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/60 overflow-hidden">
+                    <div class="relative bg-gradient-to-br from-[#0b2545] via-[#133b6a] to-[#0c4a6e] px-6 pt-7 pb-6 text-white overflow-hidden">
+                      ${cfg.images && cfg.images.banner ? `
+                        <div class="absolute inset-0 opacity-25 pointer-events-none">
+                          <img src="${escapeHtml(cfg.images.banner)}" alt="Banner" class="fit-frame-cover" onerror="this.style.display='none'" />
+                        </div>
+                      ` : ''}
+                      <div class="relative z-10 flex items-start justify-between gap-3">
+                        <div>
+                          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400 text-[#0b2545] font-mono-tech text-xs font-extrabold tracking-wider mb-3 shadow">
+                            <span class="w-3.5 h-3.5">${ICONS.plane}</span>
+                            <span>FLIGHT ${escapeHtml(cfg.flightCode)}</span>
+                          </div>
+                          <h1 class="text-2xl sm:text-[26px] font-extrabold leading-tight tracking-tight">${escapeHtml(cfg.title)}</h1>
+                          <p class="text-xs sm:text-sm text-sky-200 mt-1.5">${escapeHtml(cfg.subtitle)}</p>
+                        </div>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 text-sky-300/90 float-plane shrink-0">
+                          ${ICONS.plane}
+                        </div>
+                      </div>
+
+                      <div class="relative z-10 mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-sky-100/90">
+                        <span class="font-semibold">${escapeHtml(cfg.schoolName)}</span>
+                        <span class="text-white/40">|</span>
+                        <span>${escapeHtml(cfg.className)}</span>
+                        <span class="text-white/40">|</span>
+                        <span class="text-amber-300 font-semibold">${escapeHtml(cfg.departureLabel || 'Khởi hành: Tuổi 15')}</span>
+                      </div>
+                    </div>
+
+                    <form id="login-form" class="p-6 space-y-4">
+                      <div>
+                        <label for="input-student-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                          Họ và tên hành khách (học sinh) <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                          id="input-student-name"
+                          type="text"
+                          required
+                          autocomplete="name"
+                          value="${escapeHtml(this.state.studentName)}"
+                          placeholder="Ví dụ: Nguyễn Minh Anh"
+                          class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-base font-semibold text-slate-900 transition"
+                        />
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Chuyến bay (Mặc định)
+                          </label>
+                          <div class="px-4 py-3 rounded-2xl bg-slate-100 border border-slate-200 font-mono-tech font-bold text-[#0b2545] flex items-center gap-2 text-sm">
+                            <span class="w-4 h-4 text-sky-600">${ICONS.plane}</span>
+                            <span>Flight ${escapeHtml(cfg.flightCode)}</span>
+                          </div>
+                        </div>
+                        <div>
+                          <label for="input-student-class" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Lớp (Tùy chọn)
+                          </label>
+                          <input
+                            id="input-student-class"
+                            type="text"
+                            value="${escapeHtml(this.state.studentClass || cfg.className || '')}"
+                            placeholder="VD: 9/12"
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm font-semibold text-slate-800 transition"
+                          />
+                        </div>
+                      </div>
+
+                      <button type="submit" class="w-full btn-aviation text-white font-extrabold text-base py-4 rounded-2xl flex items-center justify-center gap-2 mt-2 min-h-[54px]">
+                        <span>CHECK-IN NGAY</span>
+                        <span class="w-5 h-5">${ICONS.arrowRight}</span>
+                      </button>
+
+                      <p class="text-center text-xs text-slate-500 leading-relaxed pt-1">
+                        ${escapeHtml(cfg.tagline || 'Mỗi ước mơ một đôi cánh • Mỗi lựa chọn một hành trình')}
+                      </p>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ---------- PHẦN 1: CHỌN GATE KHỞI HÀNH ----------
+        renderPart1() {
+          const cfg = this.config;
+          const gates = (cfg.gates || []).filter(g => g.enabled !== false);
+          const colorMap = {
+            indigo: { ring: 'border-indigo-500 bg-indigo-50/80 shadow-indigo-100', icon: 'bg-indigo-100 text-indigo-700', code: 'text-indigo-700', badge: 'bg-indigo-600' },
+            sky: { ring: 'border-sky-500 bg-sky-50/80 shadow-sky-100', icon: 'bg-sky-100 text-sky-700', code: 'text-sky-700', badge: 'bg-sky-600' },
+            emerald: { ring: 'border-emerald-500 bg-emerald-50/80 shadow-emerald-100', icon: 'bg-emerald-100 text-emerald-700', code: 'text-emerald-700', badge: 'bg-emerald-600' },
+            amber: { ring: 'border-amber-500 bg-amber-50/80 shadow-amber-100', icon: 'bg-amber-100 text-amber-700', code: 'text-amber-700', badge: 'bg-amber-500' },
+            slate: { ring: 'border-slate-700 bg-slate-100 shadow-slate-200', icon: 'bg-slate-200 text-slate-700', code: 'text-slate-700', badge: 'bg-slate-800' }
+          };
+
+          const gateCardsHtml = gates.map(g => {
+            const isSelected = this.state.selectedGateId === g.id;
+            const c = colorMap[g.color] || colorMap.sky;
+            const isUndecided = g.isUndecided;
+
+            if (isUndecided) {
+              return `
+                <button type="button" data-gate-id="${escapeHtml(g.id)}"
+                  class="gate-card w-full text-left rounded-2xl px-4 py-3.5 border-2 transition-all flex items-center justify-between gap-3 min-h-[58px] ${isSelected ? `${c.ring} shadow-md` : 'bg-white border-slate-200 hover:border-slate-400'}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-4 h-4 rounded-full shrink-0 ${isSelected ? 'bg-slate-900 ring-4 ring-slate-300' : 'bg-slate-800'}"></span>
+                    <span class="font-bold text-slate-800 text-sm sm:text-base">${escapeHtml(g.title)}</span>
+                  </div>
+                  <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${isSelected ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}">
+                    ${isSelected ? `<span class="w-3 h-3">${ICONS.check}</span>` : ''}
+                  </span>
+                </button>
+              `;
+            }
+
+            return `
+              <button type="button" data-gate-id="${escapeHtml(g.id)}"
+                class="gate-card group w-full text-left rounded-2xl p-3.5 sm:p-4 border-2 transition-all flex items-center gap-3.5 min-h-[78px] ${isSelected ? `${c.ring} shadow-lg scale-[1.01]` : 'bg-white border-slate-200 hover:border-sky-300 hover:shadow-md'}">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center p-2.5 shrink-0 transition ${isSelected ? `${c.badge} text-white shadow` : c.icon}">
+                  ${ICONS[g.icon] || ICONS.school}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-0.5">
+                    <span class="font-mono-tech text-[11px] sm:text-xs font-extrabold tracking-wider ${c.code}">CỬA ${escapeHtml(g.code)}</span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>
+                      ĐANG MỞ
+                    </span>
+                  </div>
+                  <h3 class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">${escapeHtml(g.title)}</h3>
+                  ${g.desc ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-1">${escapeHtml(g.desc)}</p>` : ''}
+                </div>
+                <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${isSelected ? `${c.badge} border-transparent text-white` : 'border-slate-300 bg-slate-50'}">
+                  ${isSelected ? `<span class="w-3.5 h-3.5">${ICONS.check}</span>` : ''}
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            ${this.renderTopBar(1)}
+            <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 screen-enter">
+              <div class="rounded-3xl bg-[#0b2545] text-white p-4 sm:p-6 shadow-xl mb-5 relative overflow-hidden">
+                <div class="absolute inset-0 airport-grid-overlay opacity-40 pointer-events-none"></div>
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="font-mono-tech text-[11px] text-amber-300 font-bold tracking-widest uppercase">PHẦN 1 • BẢNG THÔNG TIN CHUYẾN BAY</div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold mt-1">Em muốn đến đâu?</h2>
+                    <p class="text-xs sm:text-sm text-sky-200/90 mt-1">Chọn cửa khởi hành phù hợp với dự định sau THCS của em.</p>
+                  </div>
+                  <div class="bg-slate-950/60 border border-sky-400/30 rounded-2xl px-4 py-2.5 text-right font-mono-tech shrink-0">
+                    <div class="text-[10px] text-sky-300 tracking-wider">CHUYẾN BAY</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-amber-300 tracking-wider">${escapeHtml(cfg.flightCode)}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                ${gateCardsHtml}
+              </div>
+
+              <div class="mt-5 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                <label for="input-nv1-school" class="flex items-center gap-2 text-sm font-bold text-slate-800 mb-2">
+                  <span class="w-5 h-5 text-sky-600">${ICONS.school}</span>
+                  <span>Trường hoặc cơ sở giáo dục em muốn đặt NV1</span>
+                </label>
+                <input
+                  id="input-nv1-school"
+                  type="text"
+                  value="${escapeHtml(this.state.nv1School)}"
+                  placeholder="Nhập tên trường cụ thể nếu đã xác định (VD: THPT Phước Long)"
+                  class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm sm:text-base font-semibold text-slate-900 transition"
+                />
+                <p class="text-xs text-slate-500 mt-2">Em có thể để trống nếu chưa xác định được trường cụ thể.</p>
+              </div>
+
+              <div class="mt-6 flex items-center justify-between gap-3 pb-6">
+                <button id="btn-part1-back" class="px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition flex items-center gap-1.5 min-h-[50px]">
+                  <span class="w-4 h-4">${ICONS.arrowLeft}</span>
+                  <span>Quay lại</span>
+                </button>
+                <button id="btn-part1-next" ${this.state.selectedGateId ? '' : 'disabled'} class="flex-1 sm:flex-none sm:min-w-[260px] btn-aviation text-white font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 min-h-[50px]">
+                  <span>Chuẩn bị vali hành trang</span>
+                  <span class="w-5 h-5">${ICONS.arrowRight}</span>
+                </button>
+              </div>
+            </main>
+          `;
+        }
+
+        // ---------- PHẦN 2: VALI HÀNH TRANG TƯƠNG LAI ----------
+        renderPart2() {
+          const cfg = this.config;
+          const items = cfg.items || [];
+          const counts = this.getCounts();
+          const gate = this.getSelectedGate();
+          const pct = counts.total > 0 ? Math.round(((counts.has + counts.need) / counts.total) * 100) : 0;
+
+          const hasItems = items.filter(it => this.state.itemsStatus[it.id] === 'has');
+          const needItems = items.filter(it => this.state.itemsStatus[it.id] === 'need');
+          const unassigned = items.filter(it => !this.state.itemsStatus[it.id]);
+
+          const renderPlacedChip = (it, zone) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border shadow-sm text-xs sm:text-[13px] ${zone === 'has' ? 'border-emerald-200' : 'border-amber-200'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-4 h-4 shrink-0 ${zone === 'has' ? 'text-emerald-600' : 'text-amber-600'}">${ICONS[it.icon] || ICONS.star}</span>
+                <span class="font-bold text-slate-800 truncate">${escapeHtml(it.title)}</span>
+              </div>
+              <button type="button" data-unassign-id="${escapeHtml(it.id)}" title="Đưa lại ra thẻ" class="w-6 h-6 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-rose-500 flex items-center justify-center shrink-0 p-1 transition">
+                ${ICONS.x}
+              </button>
+            </div>
+          `;
+
+          const renderDraggableCard = (it) => `
+            <div data-item-card="${escapeHtml(it.id)}" class="draggable-item cursor-grab active:cursor-grabbing bg-white rounded-2xl border-2 border-slate-200 shadow-sm hover:border-sky-300 hover:shadow-md transition p-3.5 sm:p-4 flex items-center gap-3 select-none">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 text-[#0b2545] p-2.5 shrink-0 flex items-center justify-center">
+                ${ICONS[it.icon] || ICONS.star}
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="font-extrabold text-slate-900 text-sm sm:text-[15px] leading-snug">${escapeHtml(it.title)}</h4>
+                <p class="text-xs text-slate-500 leading-snug mt-0.5">${escapeHtml(it.desc)}</p>
+              </div>
+              <button type="button" data-drag-handle="${escapeHtml(it.id)}" title="Giữ và kéo vào vali" aria-label="Giữ và kéo vào vali" class="drag-handle w-9 h-9 rounded-xl bg-slate-50 hover:bg-sky-50 text-slate-400 hover:text-sky-600 p-2 shrink-0 flex items-center justify-center border border-slate-200">
+                ${ICONS.grip}
+              </button>
+            </div>
+          `;
+
+          return `
+            ${this.renderTopBar(2)}
+            <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6 screen-enter">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono-tech text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">PHẦN 2 • ${escapeHtml(cfg.flightCode)}</span>
+                    ${gate ? `<span class="text-xs font-bold text-sky-700">Cửa ${escapeHtml(gate.code)}</span>` : ''}
+                  </div>
+                  <h2 class="text-lg sm:text-2xl font-extrabold text-[#0b2545] mt-1">Vali hành trang tương lai</h2>
+                  <p class="text-xs sm:text-sm text-slate-600">Giữ và kéo thả từng thẻ vào đúng ngăn vali của em.</p>
+                </div>
+                <div class="bg-white rounded-2xl px-4 py-2 border border-slate-200 shadow-sm flex items-center gap-3">
+                  <div class="text-right">
+                    <div class="text-[11px] font-bold text-slate-400 uppercase">Đã xếp</div>
+                    <div class="font-mono-tech text-base font-extrabold text-[#0b2545]">${counts.has + counts.need}/${counts.total}</div>
+                  </div>
+                  <div class="w-16 h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300 ${counts.left === 0 ? 'bg-emerald-500' : 'bg-sky-500'}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="suitcase-frame" class="relative mb-5">
+                <div class="mx-auto w-28 sm:w-36 h-6 border-[6px] border-b-0 border-amber-500/90 rounded-t-2xl bg-transparent relative z-0"></div>
+                <div class="h-3 mx-2 sm:mx-4 rounded-full bg-gradient-to-r from-[#0b2545] via-sky-700 to-[#0b2545] shadow-md relative z-10"></div>
+
+                <div class="bg-white rounded-3xl border-[3px] border-[#0b2545] shadow-xl p-2.5 sm:p-4 -mt-1.5 relative z-0">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                    <div id="dropzone-has" data-dropzone="has" class="dropzone rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/70 p-3 sm:p-4 min-h-[170px] sm:min-h-[210px] transition-all flex flex-col">
+                      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-emerald-200/80 mb-2.5">
+                        <div class="flex items-center gap-2 text-emerald-800">
+                          <span class="w-6 h-6 shrink-0">${ICONS.checkCircle}</span>
+                          <div>
+                            <div class="font-extrabold text-xs sm:text-sm uppercase tracking-wide leading-tight">Hành trang em đã có</div>
+                            <div class="text-[10px] text-emerald-700/80">Thả thẻ vào ngăn này</div>
+                          </div>
+                        </div>
+                        <span class="font-mono-tech text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-600 text-white">${hasItems.length}</span>
+                      </div>
+                      <div class="space-y-2 flex-1">
+                        ${hasItems.length > 0
+                          ? hasItems.map(it => renderPlacedChip(it, 'has')).join('')
+                          : `<div class="h-full min-h-[84px] flex items-center justify-center rounded-xl border border-emerald-200/70 bg-white/50 text-xs font-semibold text-emerald-700/70 px-3 text-center">Đặt vào ngăn này</div>`
+                        }
+                      </div>
+                    </div>
+
+                    <div id="dropzone-need" data-dropzone="need" class="dropzone rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 p-3 sm:p-4 min-h-[170px] sm:min-h-[210px] transition-all flex flex-col">
+                      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-amber-200/80 mb-2.5">
+                        <div class="flex items-center gap-2 text-amber-900">
+                          <span class="w-6 h-6 shrink-0">${ICONS.boxPlus}</span>
+                          <div>
+                            <div class="font-extrabold text-xs sm:text-sm uppercase tracking-wide leading-tight">Hành trang em cần bổ sung</div>
+                            <div class="text-[10px] text-amber-800/80">Thả thẻ vào ngăn này</div>
+                          </div>
+                        </div>
+                        <span class="font-mono-tech text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500 text-white">${needItems.length}</span>
+                      </div>
+                      <div class="space-y-2 flex-1">
+                        ${needItems.length > 0
+                          ? needItems.map(it => renderPlacedChip(it, 'need')).join('')
+                          : `<div class="h-full min-h-[84px] flex items-center justify-center rounded-xl border border-amber-200/70 bg-white/50 text-xs font-semibold text-amber-800/70 px-3 text-center">Đặt vào ngăn này</div>`
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-6">
+                <div class="flex items-center justify-between mb-2.5">
+                  <h3 class="text-sm font-extrabold text-slate-700 uppercase tracking-wider">
+                    Thẻ hành trang cần phân loại (${unassigned.length})
+                  </h3>
+                  ${counts.has + counts.need > 0 ? `
+                    <button type="button" id="btn-reset-suitcase" class="text-xs font-semibold text-slate-500 hover:text-rose-600 underline underline-offset-2">
+                      Xếp lại từ đầu
+                    </button>
+                  ` : ''}
+                </div>
+
+                ${unassigned.length > 0
+                  ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3">${unassigned.map(renderDraggableCard).join('')}</div>`
+                  : `
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 text-center shadow-sm">
+                      <div class="w-12 h-12 mx-auto rounded-full bg-emerald-500 text-white p-2.5 mb-2 shadow">${ICONS.checkCircle}</div>
+                      <h4 class="text-base sm:text-lg font-extrabold text-emerald-900">Tuyệt vời! Vali hành trang đã sẵn sàng!</h4>
+                      <p class="text-xs sm:text-sm text-emerald-700 mt-1">Em đã phân loại đủ ${counts.total} yếu tố hành trang. Nhấn nút bên dưới để chuyển sang thủ tục soát vé đồng hành.</p>
+                    </div>
+                  `
+                }
+              </div>
+
+              <div class="flex items-center justify-between gap-3 pb-8">
+                <button id="btn-part2-back" class="px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition flex items-center gap-1.5 min-h-[50px]">
+                  <span class="w-4 h-4">${ICONS.arrowLeft}</span>
+                  <span>Quay lại</span>
+                </button>
+                <button id="btn-part2-next" ${counts.left === 0 ? '' : 'disabled'} class="flex-1 sm:flex-none sm:min-w-[260px] btn-aviation text-white font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 min-h-[50px]">
+                  <span>${counts.left === 0 ? 'Xác nhận & Soát vé' : `Còn ${counts.left} thẻ chưa xếp`}</span>
+                  <span class="w-5 h-5">${ICONS.arrowRight}</span>
+                </button>
+              </div>
+            </main>
+          `;
+        }
+
+        // ---------- PHẦN 3: SỰ ĐỒNG HÀNH ----------
+        renderPart3() {
+          const cfg = this.config;
+          const choice = this.state.companionChoice;
+          const readyTitle = cfg.companion?.readyTitle || 'Đã nhận được sự đồng hành';
+          const readyDesc = cfg.companion?.readyDesc || 'Em đã trao đổi và nhận được sự lắng nghe, ủng hộ, đồng hành từ gia đình và thầy cô về hướng đi sau THCS.';
+          const pendingTitle = cfg.companion?.pendingTitle || 'Chưa nhận được sự đồng hành';
+          const pendingDesc = cfg.companion?.pendingDesc || 'Em và người thân chưa thống nhất ý kiến, hoặc em chưa có dịp trao đổi và cần tham vấn thêm.';
+          const prompt = cfg.companion?.prompt || 'Trước khi máy bay HP–912 cất cánh, em đã nhận được sự đồng hành từ gia đình hoặc thầy cô cho lựa chọn này chưa?';
+
+          return `
+            ${this.renderTopBar(3)}
+            <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-8 screen-enter">
+              <div class="rounded-3xl bg-[#0b2545] text-white p-5 sm:p-7 shadow-xl mb-5 relative overflow-hidden">
+                <div class="absolute inset-0 airport-grid-overlay opacity-40 pointer-events-none"></div>
+                <div class="relative z-10">
+                  <div class="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-bold text-amber-300 tracking-widest uppercase mb-1.5">
+                    <span>PHẦN 3 • THỦ TỤC SOÁT VÉ CUỐI CÙNG</span>
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">Kiểm tra sự đồng hành</h2>
+                  <p class="text-xs sm:text-sm text-sky-200 mt-2 leading-relaxed">${escapeHtml(prompt)}</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button type="button" data-companion="ready"
+                  class="companion-card text-left rounded-3xl p-5 border-[3px] transition-all flex flex-col justify-between min-h-[180px] ${choice === 'ready' ? 'bg-emerald-50 border-emerald-500 shadow-xl shadow-emerald-100 scale-[1.01]' : 'bg-white border-slate-200 hover:border-emerald-300 hover:shadow-md'}">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <div class="w-12 h-12 rounded-2xl p-2.5 ${choice === 'ready' ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-700'}">
+                        ${ICONS.users}
+                      </div>
+                      <span class="font-mono-tech text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">VÉ READY</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(readyTitle)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(readyDesc)}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold ${choice === 'ready' ? 'text-emerald-700' : 'text-slate-400'}">
+                    <span>${choice === 'ready' ? 'Đã chọn phương án này' : 'Chạm để chọn'}</span>
+                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${choice === 'ready' ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300'}">
+                      ${choice === 'ready' ? `<span class="w-3 h-3">${ICONS.check}</span>` : ''}
+                    </span>
+                  </div>
+                </button>
+
+                <button type="button" data-companion="pending"
+                  class="companion-card text-left rounded-3xl p-5 border-[3px] transition-all flex flex-col justify-between min-h-[180px] ${choice === 'pending' ? 'bg-amber-50 border-amber-500 shadow-xl shadow-amber-100 scale-[1.01]' : 'bg-white border-slate-200 hover:border-amber-300 hover:shadow-md'}">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <div class="w-12 h-12 rounded-2xl p-2.5 ${choice === 'pending' ? 'bg-amber-500 text-white' : 'bg-amber-100 text-amber-700'}">
+                        ${ICONS.compass}
+                      </div>
+                      <span class="font-mono-tech text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">VÉ PENDING</span>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(pendingTitle)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(pendingDesc)}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold ${choice === 'pending' ? 'text-amber-700' : 'text-slate-400'}">
+                    <span>${choice === 'pending' ? 'Đã chọn phương án này' : 'Chạm để chọn'}</span>
+                    <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center ${choice === 'pending' ? 'bg-amber-500 border-amber-500 text-white' : 'border-slate-300'}">
+                      ${choice === 'pending' ? `<span class="w-3 h-3">${ICONS.check}</span>` : ''}
+                    </span>
+                  </div>
+                </button>
+              </div>
+
+              <div class="mt-5 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                <label for="input-consult-q" class="block text-sm font-bold text-slate-800 mb-1.5">
+                  Câu hỏi hoặc điều em muốn tham vấn thêm (không bắt buộc)
+                </label>
+                <textarea id="input-consult-q" rows="2" placeholder="Ví dụ: Em muốn hỏi cô về điểm chuẩn và cơ hội học tiếp nếu chọn hướng đi này..."
+                  class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm text-slate-800 resize-none transition">${escapeHtml(this.state.consultQuestion)}</textarea>
+              </div>
+
+              <div class="mt-6 flex items-center justify-between gap-3 pb-8">
+                <button id="btn-part3-back" class="px-4 py-3.5 rounded-2xl bg-white border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition flex items-center gap-1.5 min-h-[52px]">
+                  <span class="w-4 h-4">${ICONS.arrowLeft}</span>
+                  <span>Quay lại</span>
+                </button>
+                <button id="btn-part3-finish" ${choice ? '' : 'disabled'} class="flex-1 sm:flex-none sm:min-w-[270px] btn-amber text-white font-extrabold text-sm sm:text-base px-6 py-3.5 rounded-2xl flex items-center justify-center gap-2 min-h-[52px]">
+                  <span>Kết thúc &amp; Nhận vé</span>
+                  <span class="w-5 h-5">${ICONS.plane}</span>
+                </button>
+              </div>
+            </main>
+          `;
+        }
+
+        // ---------- MÀN HÌNH KẾT QUẢ: FUTURE BOARDING PASS ----------
+        renderResult() {
+          const cfg = this.config;
+          const gate = this.getSelectedGate();
+          const isReady = this.state.companionChoice === 'ready';
+          const statusLabel = isReady ? 'READY' : 'PENDING';
+          const statusSub = isReady ? 'SẴN SÀNG CẤT CÁNH' : 'CHỜ THAM VẤN & ĐỒNG HÀNH';
+          const destinationText = this.state.nv1School.trim() || (gate ? gate.title : 'Đang cân nhắc');
+          const items = cfg.items || [];
+          const hasList = items.filter(it => this.state.itemsStatus[it.id] === 'has');
+          const needList = items.filter(it => this.state.itemsStatus[it.id] === 'need');
+          const timeStr = this.state.completedAt || new Date().toLocaleString('vi-VN');
+          const barcodeSvg = generateBarcodeSVG(`${this.state.studentName}-${cfg.flightCode}-${gate ? gate.code : 'X'}-${statusLabel}`);
+
+          const uploadStatusHtml = () => {
+            if (this.state.uploadStatus === 'capturing' || this.state.uploadStatus === 'sending') {
+              return `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs sm:text-sm font-semibold">
+                <span class="w-3.5 h-3.5 border-2 border-sky-600 border-t-transparent rounded-full animate-spin"></span>
+                <span>${this.state.uploadStatus === 'capturing' ? `Đang tạo hình ảnh vé ${statusLabel}...` : `Đang lưu hình ảnh vé ${statusLabel} vào Google Sheet...`}</span>
+              </div>`;
+            }
+            if (this.state.uploadStatus === 'success') {
+              return `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold">
+                <span class="w-4 h-4">${ICONS.checkCircle}</span>
+                <span>Đã lưu hình ảnh vé <strong>${statusLabel}</strong> vào Google Sheet thành công!</span>
+              </div>`;
+            }
+            if (this.state.uploadStatus === 'error') {
+              return `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold">
+                <span>${escapeHtml(this.state.uploadMessage || 'Không lưu được vào Google Sheet. Em hãy thử lại hoặc tải ảnh vé về.')}</span>
+              </div>`;
+            }
+            if (this.state.uploadStatus === 'idle' && cfg.sheet?.webhookUrl) {
+              return `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold">
+                <span class="w-4 h-4 shrink-0">${ICONS.upload}</span>
+                <span>Nhấn nút <strong>“Lưu vào Google Sheet”</strong> bên dưới để nộp hình ảnh <strong>vé ${statusLabel}</strong> của em.</span>
+              </div>`;
+            }
+            if (this.state.uploadStatus === 'unconfigured') {
+              return `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium">
+                <span>Chế độ offline: Giáo viên chưa gắn link Google Sheet. Em có thể tải ảnh vé <strong>${statusLabel}</strong> trực tiếp!</span>
+              </div>`;
+            }
+            return '';
+          };
+
+          const showEnterLounge = this.state.uploadStatus === 'success';
+
+          return `
+            ${this.renderTopBar(4)}
+            <main class="flex-1 max-w-2xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 relative screen-enter">
+              <div id="confetti-layer" class="pointer-events-none absolute inset-x-0 top-0 h-[360px] overflow-hidden z-20"></div>
+
+              <div id="upload-status-box" class="text-center mb-4">
+                ${uploadStatusHtml()}
+              </div>
+
+              <div id="boardingPassCapture" class="bg-white rounded-[28px] shadow-2xl border border-slate-200 overflow-hidden mx-auto">
+                <div class="relative bg-[#0f2e4a] text-white px-5 sm:px-7 pt-5 pb-6 overflow-hidden">
+                  <div class="absolute -right-12 -top-12 w-40 h-40 rounded-full ${isReady ? 'bg-emerald-400/15' : 'bg-amber-400/15'} pointer-events-none"></div>
+
+                  <div class="relative z-10 flex items-start justify-between gap-3 pb-4 border-b border-white/15">
+                    <div class="flex items-center gap-2">
+                      <span class="w-5 h-5 text-amber-400">${ICONS.plane}</span>
+                      <span class="font-mono-tech text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase">FUTURE BOARDING PASS</span>
+                    </div>
+                    <div class="stamp-badge shrink-0 px-3 py-1 rounded-xl border-2 font-mono-tech text-xs sm:text-sm font-extrabold tracking-widest ${isReady ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400 shadow-lg shadow-emerald-950/30' : 'bg-amber-500/20 text-amber-300 border-amber-400 shadow-lg shadow-amber-950/30'}">
+                      ${statusLabel}
+                    </div>
+                  </div>
+
+                  <div class="relative z-10 pt-4 pb-3 border-b border-white/15 flex items-end justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-semibold tracking-wider text-sky-200/80 uppercase">Hành khách</div>
+                      <div class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-0.5 break-words">${escapeHtml(this.state.studentName)}</div>
+                      ${this.state.studentClass ? `<div class="text-xs text-sky-200/90 mt-0.5">Lớp: ${escapeHtml(this.state.studentClass)} • ${escapeHtml(cfg.schoolName)}</div>` : ''}
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-[10px] font-bold tracking-wider uppercase ${isReady ? 'text-emerald-300' : 'text-amber-300'}">${statusSub}</div>
+                    </div>
+                  </div>
+
+                  <div class="relative z-10 grid grid-cols-2 gap-4 py-4">
+                    <div>
+                      <div class="text-[11px] font-semibold tracking-wider text-sky-200/80 uppercase">Chuyến bay</div>
+                      <div class="font-mono-tech text-xl sm:text-2xl font-extrabold text-white mt-0.5">${escapeHtml(cfg.flightCode)}</div>
+                    </div>
+                    <div>
+                      <div class="text-[11px] font-semibold tracking-wider text-sky-200/80 uppercase">Cửa khởi hành</div>
+                      <div class="font-mono-tech text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">${gate ? escapeHtml(gate.code) : '--'}</div>
+                    </div>
+                  </div>
+
+                  <div class="relative z-10 pb-5">
+                    <div class="text-[11px] font-semibold tracking-wider text-sky-200/80 uppercase">Điểm đến dự kiến ${this.state.nv1School.trim() ? '(NV1)' : ''}</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-white mt-0.5 break-words">${escapeHtml(destinationText)}</div>
+                    ${gate && this.state.nv1School.trim() ? `<div class="text-xs text-sky-200/80 mt-0.5">Hệ đào tạo: ${escapeHtml(gate.title)}</div>` : ''}
+                  </div>
+
+                  <div class="ticket-perforation pt-5 relative z-10">
+                    ${barcodeSvg}
+                    <div class="flex items-center justify-between text-[10px] font-mono-tech text-sky-200/75 mt-2">
+                      <span>BOARDING: ${escapeHtml(timeStr)}</span>
+                      <span>${escapeHtml(cfg.flightCode)}-${gate ? escapeHtml(gate.code) : '00'}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="px-5 sm:px-7 py-5 sm:py-6 bg-white">
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Hành trang của em</h3>
+                    <span class="text-xs font-mono-tech font-bold px-2.5 py-1 rounded-full ${isReady ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                      ${hasList.length} đã có • ${needList.length} cần bổ sung
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <div class="text-sm font-extrabold text-emerald-700 mb-2.5 flex items-center gap-1.5">
+                        <span class="w-4 h-4">${ICONS.checkCircle}</span>
+                        <span>Đã có (${hasList.length})</span>
+                      </div>
+                      <ul class="space-y-2">
+                        ${hasList.length > 0
+                          ? hasList.map(it => `
+                              <li class="flex items-start gap-2 text-sm text-slate-800 font-medium">
+                                <span class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5">${ICONS.check}</span>
+                                <span>${escapeHtml(it.title)}</span>
+                              </li>
+                            `).join('')
+                          : `<li class="text-xs text-slate-400 italic">Chưa có mục nào được chọn</li>`
+                        }
+                      </ul>
+                    </div>
+
+                    <div>
+                      <div class="text-sm font-extrabold text-amber-800 mb-2.5 flex items-center gap-1.5">
+                        <span class="w-4 h-4">${ICONS.plusCircle}</span>
+                        <span>Cần bổ sung (${needList.length})</span>
+                      </div>
+                      <ul class="space-y-2">
+                        ${needList.length > 0
+                          ? needList.map(it => `
+                              <li class="flex items-start gap-2 text-sm text-slate-800 font-medium">
+                                <span class="w-4 h-4 text-amber-600 shrink-0 mt-0.5">${ICONS.plusCircle}</span>
+                                <span>${escapeHtml(it.title)}</span>
+                              </li>
+                            `).join('')
+                          : `<li class="text-xs text-slate-400 italic">Em đã sẵn sàng đầy đủ các mục!</li>`
+                        }
+                      </ul>
+                    </div>
+                  </div>
+
+                  ${this.state.consultQuestion.trim() ? `
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                      <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700 mb-1">Câu hỏi em muốn tham vấn</div>
+                      <p class="text-sm text-slate-700 italic bg-sky-50/70 border border-sky-100 rounded-xl px-3.5 py-2.5">“${escapeHtml(this.state.consultQuestion.trim())}”</p>
+                    </div>
+                  ` : ''}
+
+                  <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>${escapeHtml(cfg.schoolName)}</span>
+                    <span class="font-mono-tech">${escapeHtml(cfg.flightCode)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Các nút hành động ngoài vùng chụp vé -->
+              <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8">
+                <!-- Nút xác nhận bước vào phòng chờ (hiện nổi bật ngay sau khi ảnh đã lưu vào Google Sheet) -->
+                <div id="enter-lounge-wrap" class="sm:col-span-2 ${showEnterLounge ? '' : 'hidden'}">
+                  <button type="button" id="btn-enter-lounge" class="w-full btn-lounge-pulse bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-600 hover:from-emerald-600 hover:to-sky-700 text-white font-extrabold text-base py-4 px-6 rounded-2xl flex items-center justify-center gap-2.5 shadow-xl transition min-h-[58px]">
+                    <span class="w-5 h-5 shrink-0">${ICONS.coffee}</span>
+                    <span>Xác nhận &amp; Bước vào phòng chờ</span>
+                    <span class="w-5 h-5 shrink-0">${ICONS.arrowRight}</span>
+                  </button>
+                </div>
+
+                <button type="button" id="btn-resend-sheet" class="${cfg.sheet?.allowDownload !== false ? '' : 'sm:col-span-2'} bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 shadow-md transition min-h-[50px]">
+                  <span class="w-4 h-4 shrink-0">${ICONS.upload}</span>
+                  <span id="save-sheet-btn-label">${this.state.uploadStatus === 'success' ? `Đã lưu ảnh vé ${statusLabel} (Bấm để lưu lại)` : `1. Tạo ảnh & Lưu vào Google Sheet`}</span>
+                </button>
+
+                ${cfg.sheet?.allowDownload !== false ? `
+                  <button type="button" id="btn-download-ticket" class="btn-aviation text-white font-extrabold text-sm py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 min-h-[50px]">
+                    <span class="w-4 h-4 shrink-0">${ICONS.download}</span>
+                    <span>2. Tải ảnh vé về máy</span>
+                  </button>
+                ` : ''}
+
+                <button type="button" id="btn-play-again" class="sm:col-span-2 bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-200 font-extrabold text-sm py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 transition min-h-[50px]">
+                  <span class="w-4 h-4 shrink-0">${ICONS.refresh}</span>
+                  <span>Lượt chơi mới / Hành khách tiếp theo</span>
+                </button>
+
+                ${!this.isStandalone && this.onExitAdmin ? `
+                  <button type="button" id="btn-open-dispatch-board" class="sm:col-span-2 bg-[#0b2545] hover:bg-[#133b6a] text-amber-300 border border-amber-400/40 font-extrabold text-sm py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition min-h-[52px]">
+                    <span class="w-4 h-4 shrink-0">${ICONS.plane}</span>
+                    <span>Bảng điều phối hành khách (Thống kê tiến độ)</span>
+                  </button>
+                ` : ''}
+              </div>
+            </main>
+          `;
+        }
+
+        // ---------- MÀN HÌNH MỚI: PHÒNG CHỜ CẤT CÁNH (DEPARTURE LOUNGE) ----------
+        renderLounge() {
+          const cfg = this.config;
+          const gate = this.getSelectedGate();
+          const isReady = this.state.companionChoice === 'ready';
+
+          return `
+            ${this.renderTopBar(5)}
+            <div class="flex-1 lounge-bg relative flex flex-col overflow-hidden text-white">
+              <div class="absolute inset-0 airport-grid-overlay opacity-40 pointer-events-none"></div>
+
+              <!-- Đèn ánh sáng khung cửa kính sân bay -->
+              <div class="absolute top-0 inset-x-0 h-44 bg-gradient-to-b from-sky-300/15 to-transparent pointer-events-none"></div>
+              <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+
+              <main class="relative z-10 flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col items-center justify-center screen-enter">
+                <!-- Huy hiệu trạng thái phòng chờ -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-amber-300 font-mono-tech text-xs font-extrabold tracking-widest uppercase mb-5 shadow-lg">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+                  <span>PHÒNG CHỜ CẤT CÁNH • GATE ${gate ? escapeHtml(gate.code) : escapeHtml(cfg.flightCode)}</span>
+                </div>
+
+                <!-- Thẻ chính phòng chờ -->
+                <div class="w-full bg-white/95 backdrop-blur-xl text-slate-900 rounded-[32px] shadow-2xl border border-white/70 overflow-hidden">
+                  <!-- Banner phòng chờ -->
+                  <div class="bg-gradient-to-r from-[#0b2545] via-[#133b6a] to-[#0284c7] px-6 sm:px-9 py-6 text-white relative overflow-hidden">
+                    <div class="flex items-center justify-between gap-4">
+                      <div>
+                        <div class="font-mono-tech text-xs font-bold text-sky-200 tracking-wider uppercase">FUTURE AIRPORT • ${escapeHtml(cfg.flightCode)}</div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Departure Lounge</h2>
+                      </div>
+                      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 border border-white/25 p-3 text-amber-300 float-plane shrink-0">
+                        ${ICONS.plane}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Nội dung giới thiệu theo đúng yêu cầu -->
+                  <div class="p-6 sm:p-9 text-center space-y-6">
+                    <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 p-3.5 shadow-inner">
+                      ${ICONS.checkCircle}
+                    </div>
+
+                    <div class="space-y-3 max-w-xl mx-auto">
+                      <p class="text-xl sm:text-2xl font-extrabold text-[#0b2545] leading-snug">
+                        Chúc mừng bạn đã hoàn thành thủ tục check-in!
+                      </p>
+                      <p class="text-base sm:text-lg text-slate-600 font-medium leading-relaxed">
+                        Trước khi cất cánh, hãy cùng khám phá thêm hai trải nghiệm để hoàn thiện hành trang của mình
+                      </p>
+                    </div>
+
+                    <!-- Tóm tắt hành khách trong phòng chờ -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-left">
+                      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Hành khách</div>
+                        <div class="font-extrabold text-sm text-[#0b2545] truncate mt-0.5">${escapeHtml(this.state.studentName)}</div>
+                      </div>
+                      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cửa khởi hành</div>
+                        <div class="font-mono-tech font-extrabold text-sm text-sky-700 mt-0.5">Cửa ${gate ? escapeHtml(gate.code) : '--'}</div>
+                      </div>
+                      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Trạng thái vé</div>
+                        <div class="font-mono-tech font-extrabold text-sm mt-0.5 ${isReady ? 'text-emerald-600' : 'text-amber-600'}">${isReady ? 'READY' : 'PENDING'}</div>
+                      </div>
+                    </div>
+
+                    <!-- Nút Next ở bên dưới phòng chờ -->
+                    <div class="pt-4">
+                      <button type="button" id="btn-lounge-next" class="w-full sm:w-auto sm:min-w-[260px] btn-aviation text-white font-extrabold text-base sm:text-lg py-4 px-10 rounded-2xl inline-flex items-center justify-center gap-2.5 shadow-xl min-h-[56px]">
+                        <span>Next</span>
+                        <span class="w-5 h-5">${ICONS.arrowRight}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </main>
+            </div>
+          `;
+        }
+
+        // ---------- MÀN HÌNH MỚI: PHIẾU TỰ ĐÁNH GIÁ CÁ NHÂN ----------
+        renderSelfEvalIcon(type) {
+          if (type === 'userHeart') {
+            return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center relative shrink-0 text-[#0b2545] p-2">
+              ${ICONS.users}
+              <span class="w-4 h-4 text-rose-500 absolute -bottom-0.5 -right-0.5 fill-rose-500">${ICONS.heart}</span>
+            </div>`;
+          }
+          if (type === 'signpost') {
+            return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0 text-amber-600 p-2">
+              ${ICONS.signpost}
+            </div>`;
+          }
+          if (type === 'chat') {
+            return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center shrink-0 text-sky-600 p-2">
+              ${ICONS.chatBubble}
+            </div>`;
+          }
+          if (type === 'clipboard') {
+            return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0 text-emerald-600 p-2">
+              ${ICONS.clipboardCheck}
+            </div>`;
+          }
+          return `<div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0 text-indigo-600 p-2">
+            ${ICONS.rocket}
+          </div>`;
+        }
+
+        renderSelfEval() {
+          const cfg = this.config;
+          const totalChecked = SELF_EVAL_ITEMS.filter(it => !!this.state.selfEval[it.id]).length;
+          const allChecked = totalChecked === SELF_EVAL_ITEMS.length;
+
+          const renderCheckbox = (itemId, level, activeColor) => {
+            const checked = this.state.selfEval[itemId] === level;
+            return `
+              <button
+                type="button"
+                data-eval-id="${itemId}"
+                data-eval-level="${level}"
+                aria-label="Chọn ${level}"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border-2 flex items-center justify-center mx-auto transition-all ${checked ? `${activeColor} border-transparent text-white scale-110 shadow-sm` : 'bg-white border-slate-400 hover:border-sky-600'}"
+              >
+                ${checked ? `<span class="w-4 h-4 sm:w-5 sm:h-5">${ICONS.check}</span>` : ''}
+              </button>
+            `;
+          };
+
+          const rowsHtml = SELF_EVAL_ITEMS.map(it => `
+            <tr class="border-t border-sky-200 bg-white/95 hover:bg-sky-50/40 transition">
+              <td class="py-3 px-2 sm:px-3 text-center font-extrabold text-[#0b2545] text-sm sm:text-base border-r border-sky-200 bg-sky-100/70">
+                ${it.num}
+              </td>
+              <td class="py-3 px-2.5 sm:px-4 border-r border-sky-200">
+                <div class="flex items-center gap-2.5 sm:gap-3.5">
+                  ${this.renderSelfEvalIcon(it.iconType)}
+                  <span class="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">${escapeHtml(it.text)}</span>
+                </div>
+              </td>
+              <td class="py-3 px-1.5 sm:px-2.5 text-center border-r border-sky-200 w-[62px] sm:w-[76px]">
+                ${renderCheckbox(it.id, 'good', 'bg-emerald-500')}
+              </td>
+              <td class="py-3 px-1.5 sm:px-2.5 text-center border-r border-sky-200 w-[62px] sm:w-[76px]">
+                ${renderCheckbox(it.id, 'pass', 'bg-sky-500')}
+              </td>
+              <td class="py-3 px-1.5 sm:px-2.5 text-center w-[72px] sm:w-[86px]">
+                ${renderCheckbox(it.id, 'fail', 'bg-rose-500')}
+              </td>
+            </tr>
+          `).join('');
+
+          return `
+            ${this.renderTopBar(6)}
+            <main class="flex-1 max-w-3xl w-full mx-auto px-2.5 sm:px-5 py-5 sm:py-7 screen-enter">
+              <!-- KHUNG PHIẾU TỰ ĐÁNH GIÁ GIỐNG HÌNH MẪU -->
+              <div id="selfEvalCapture" class="eval-sheet-bg rounded-[28px] shadow-2xl border-2 border-sky-200 overflow-hidden relative">
+                <!-- Header trên cùng -->
+                <div class="px-4 sm:px-7 pt-5 pb-2 flex flex-wrap items-start justify-between gap-2 relative z-10">
+                  <div class="text-[#0b2545] leading-tight">
+                    <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wide">${escapeHtml(cfg.schoolName)}</div>
+                    <div class="text-xs sm:text-sm font-bold">${escapeHtml(this.state.studentClass || cfg.className)}</div>
+                  </div>
+                  <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b2545] text-white font-mono-tech text-xs sm:text-sm font-extrabold shadow-md">
+                    <span class="w-4 h-4 text-amber-400">${ICONS.plane}</span>
+                    <span>FUTURE AIRPORT <span class="text-sky-300">|</span> ${escapeHtml(cfg.flightCode)}</span>
+                  </div>
+                </div>
+
+                <!-- Tiêu đề lớn kèm vé máy bay nghiêng, máy bay cất cánh & máy bay giấy như mẫu -->
+                <div class="px-4 sm:px-7 text-center relative pb-4 pt-1 overflow-hidden">
+                  <!-- Đám mây nền nhẹ -->
+                  <div class="pointer-events-none absolute -left-4 top-2 w-24 h-10 bg-white/60 rounded-full blur-[1px]"></div>
+                  <div class="pointer-events-none absolute right-10 top-6 w-28 h-9 bg-white/50 rounded-full blur-[1px]"></div>
+
+                  <!-- Vé máy bay nghiêng góc trái -->
+                  <div class="pointer-events-none hidden sm:flex items-center justify-center absolute left-5 top-4 w-16 h-11 rounded-lg bg-white border-2 border-[#0b3b75] shadow-md -rotate-12 z-10">
+                    <div class="w-full h-full px-1.5 py-1 flex flex-col justify-between">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[8px] font-mono-tech font-extrabold text-[#0b3b75]">PASS</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                      </div>
+                      <div class="space-y-0.5">
+                        <div class="h-1 bg-slate-300 rounded w-full"></div>
+                        <div class="h-1 bg-slate-300 rounded w-2/3"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Máy bay cất cánh & máy bay giấy góc phải -->
+                  <div class="pointer-events-none hidden sm:block absolute -right-1 -top-1 w-28 h-24 z-10">
+                    <svg viewBox="0 0 140 120" class="w-full h-full">
+                      <g transform="rotate(-12 75 35)">
+                        <path d="M18 42 L112 22 C122 20 130 24 128 31 C126 37 118 42 106 45 L32 54 C20 55 12 49 18 42 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.2"/>
+                        <path d="M22 42 L34 26 L46 28 L38 42 Z" fill="#2563eb"/>
+                        <path d="M58 46 L82 64 L94 61 L76 42 Z" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <circle cx="52" cy="40" r="2.2" fill="#1e3a8a"/>
+                        <circle cx="62" cy="38" r="2.2" fill="#1e3a8a"/>
+                        <circle cx="72" cy="36" r="2.2" fill="#1e3a8a"/>
+                        <circle cx="82" cy="34" r="2.2" fill="#1e3a8a"/>
+                        <circle cx="92" cy="32" r="2.2" fill="#1e3a8a"/>
+                      </g>
+                      <path d="M92 66 C112 68 118 86 98 92 C82 96 76 80 62 84" fill="none" stroke="#1e3a8a" stroke-width="1.8" stroke-dasharray="4 3"/>
+                      <polygon points="94,61 112,56 100,72 99,66" fill="#38bdf8" stroke="#1e3a8a" stroke-width="1.5"/>
+                    </svg>
+                  </div>
+
+                  <div class="relative z-10 inline-block bg-white/95 px-5 py-1.5 rounded-full border-2 border-sky-200 shadow-sm mb-2">
+                    <span class="text-sm sm:text-lg font-extrabold text-[#0b3b75] uppercase tracking-wide">PHIẾU TỰ ĐÁNH GIÁ CÁ NHÂN</span>
+                  </div>
+
+                  <div class="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2.5">
+                    <!-- Tia sáng vàng trái -->
+                    <svg viewBox="0 0 24 32" class="w-4 h-6 sm:w-5 sm:h-7 text-amber-400 shrink-0">
+                      <line x1="20" y1="6" x2="6" y2="2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                      <line x1="20" y1="16" x2="4" y2="16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                      <line x1="20" y1="26" x2="6" y2="30" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                    <h2 class="text-xl sm:text-[31px] font-extrabold text-[#dc2626] tracking-tight leading-tight drop-shadow-sm">
+                      TÔI ĐÃ SẴN SÀNG CẤT CÁNH!
+                    </h2>
+                    <!-- Tia sáng vàng phải -->
+                    <svg viewBox="0 0 24 32" class="w-4 h-6 sm:w-5 sm:h-7 text-amber-400 shrink-0">
+                      <line x1="4" y1="6" x2="18" y2="2" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                      <line x1="4" y1="16" x2="20" y2="16" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                      <line x1="4" y1="26" x2="18" y2="30" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+
+                  <div class="relative z-10 inline-block mt-2 bg-sky-100/95 border border-sky-300 rounded-full px-4 py-1 text-xs sm:text-sm font-extrabold text-[#0b2545] shadow-sm">
+                    Chủ đề: Lựa chọn hướng đi sau THCS (Tiết 2)
+                  </div>
+                </div>
+
+                <!-- Thanh thông tin Họ và tên & Lớp giống mẫu -->
+                <div class="px-3 sm:px-7 pb-3 relative z-10">
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+                    <div class="flex-1 flex items-center gap-2 bg-white/95 border-2 border-sky-300 rounded-full px-4 py-1.5 shadow-sm">
+                      <span class="w-4 h-4 text-[#0b3b75] shrink-0">${ICONS.users}</span>
+                      <span class="text-xs sm:text-sm font-extrabold text-[#0b2545] shrink-0">Họ và tên:</span>
+                      <span class="flex-1 border-b-2 border-dotted border-slate-400 text-xs sm:text-sm font-bold text-[#0b3b75] truncate px-1">${escapeHtml(this.state.studentName || '')}</span>
+                    </div>
+                    <div class="sm:w-40 flex items-center justify-center sm:justify-start gap-2 bg-white/95 border-2 border-sky-300 rounded-full px-4 py-1.5 shadow-sm">
+                      <span class="w-4 h-4 text-[#0b3b75] shrink-0">${ICONS.grad}</span>
+                      <span class="text-xs sm:text-sm font-extrabold text-[#0b2545]">Lớp: ${escapeHtml(this.state.studentClass || cfg.className || '9/12')}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bảng đánh giá 5 mục -->
+                <div class="px-3 sm:px-7 pb-5 relative z-10">
+                  <div class="rounded-2xl overflow-hidden border-2 border-[#3b82b6] shadow-md bg-white">
+                    <div class="overflow-x-auto">
+                      <table class="w-full border-collapse min-w-[460px]">
+                        <thead>
+                          <tr>
+                            <th rowspan="2" class="w-11 sm:w-14 py-2.5 px-2 bg-[#fee28a] text-[#0b2545] font-extrabold text-xs sm:text-sm border-r border-b border-sky-300">TT</th>
+                            <th rowspan="2" class="py-2.5 px-3 bg-[#fee28a] text-[#0b2545] font-extrabold text-xs sm:text-sm text-center border-r border-b border-sky-300">Nội dung đánh giá</th>
+                            <th colspan="3" class="py-1.5 px-2 bg-[#fee28a] text-[#0b2545] font-extrabold text-xs sm:text-sm text-center border-b border-sky-300">Mức độ đạt được</th>
+                          </tr>
+                          <tr>
+                            <th class="py-1.5 px-2 bg-[#86efac] text-[#064e3b] font-extrabold text-[11px] sm:text-xs text-center border-r border-b border-sky-300">Tốt</th>
+                            <th class="py-1.5 px-2 bg-[#bae6fd] text-[#0c4a6e] font-extrabold text-[11px] sm:text-xs text-center border-r border-b border-sky-300">Đạt</th>
+                            <th class="py-1.5 px-2 bg-[#fecdd3] text-[#881337] font-extrabold text-[11px] sm:text-xs text-center border-b border-sky-300">Chưa đạt</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${rowsHtml}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Phần chân phiếu giống hình nền sân bay (cửa kính, vali xanh, balo vàng, ghế chờ, chậu cây & ruy-băng vàng) -->
+                <div class="relative px-4 sm:px-7 pt-5 pb-6 bg-gradient-to-b from-sky-100/40 via-sky-200/75 to-sky-300/80 border-t border-sky-200/80 overflow-hidden">
+                  <!-- Ô kính sảnh chờ sân bay phía sau -->
+                  <div class="pointer-events-none absolute inset-x-0 top-0 bottom-4 grid grid-cols-6 gap-2 px-3 opacity-35">
+                    <div class="bg-white/60 border-x border-sky-400"></div>
+                    <div class="bg-white/60 border-x border-sky-400"></div>
+                    <div class="bg-white/60 border-x border-sky-400"></div>
+                    <div class="bg-white/60 border-x border-sky-400"></div>
+                    <div class="bg-white/60 border-x border-sky-400"></div>
+                    <div class="bg-white/60 border-x border-sky-400"></div>
+                  </div>
+
+                  <div class="relative z-10 flex items-end justify-between gap-2 sm:gap-4">
+                    <!-- Vali xanh in máy bay & Balo vàng -->
+                    <div class="flex items-end gap-1.5 sm:gap-2 shrink-0">
+                      <!-- Vali xanh -->
+                      <div class="flex flex-col items-center">
+                        <div class="w-5 h-2.5 border-2 border-b-0 border-[#0b2545] rounded-t-md"></div>
+                        <div class="w-10 h-14 sm:w-12 sm:h-16 rounded-lg bg-[#2563eb] border-2 border-[#0b2545] shadow-md flex items-center justify-center text-white p-2">
+                          ${ICONS.plane}
+                        </div>
+                        <div class="w-8 flex justify-between px-1 -mt-0.5">
+                          <span class="w-2 h-2 rounded-full bg-[#0b2545]"></span>
+                          <span class="w-2 h-2 rounded-full bg-[#0b2545]"></span>
+                        </div>
+                      </div>
+                      <!-- Balo vàng -->
+                      <div class="flex flex-col items-center mb-0.5">
+                        <div class="w-3.5 h-1.5 border-2 border-b-0 border-[#0b2545] rounded-t-full"></div>
+                        <div class="w-8 h-10 sm:w-9 sm:h-11 rounded-t-2xl rounded-b-lg bg-[#facc15] border-2 border-[#0b2545] shadow-md relative flex items-end justify-center pb-1.5">
+                          <div class="w-5 h-3.5 rounded bg-amber-300 border border-[#0b2545]"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Ruy-băng vàng có khẩu hiệu & máy bay giấy -->
+                    <div class="flex-1 max-w-md mx-auto">
+                      <div class="relative bg-[#fef08a]/95 border-2 border-amber-300 rounded-2xl px-4 sm:px-6 py-2.5 sm:py-3 shadow-md text-center -rotate-1">
+                        <p class="text-xs sm:text-[15px] font-extrabold italic text-[#0b2545] leading-snug">
+                          Mỗi ước mơ một đôi cánh –<br />Mỗi lựa chọn một hành trình!
+                        </p>
+                        <div class="hidden sm:block absolute -right-4 -top-3 w-7 h-7 text-[#0b3b75]">
+                          ${ICONS.plane}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Ghế chờ sân bay & chậu cây xanh -->
+                    <div class="hidden sm:flex items-end gap-2 shrink-0">
+                      <div class="flex flex-col items-center">
+                        <div class="flex gap-1">
+                          <div class="w-5 h-4 rounded-t bg-[#1e40af] border border-[#0b2545]"></div>
+                          <div class="w-5 h-4 rounded-t bg-[#1e40af] border border-[#0b2545]"></div>
+                        </div>
+                        <div class="w-12 h-2 bg-[#1d4ed8] border border-[#0b2545] rounded-sm"></div>
+                        <div class="w-9 flex justify-between px-1">
+                          <span class="w-1 h-2.5 bg-[#0b2545]"></span>
+                          <span class="w-1 h-2.5 bg-[#0b2545]"></span>
+                        </div>
+                      </div>
+                      <div class="flex flex-col items-center">
+                        <div class="w-5 h-6 rounded-t-full bg-emerald-500 border border-emerald-800"></div>
+                        <div class="w-5 h-4 rounded-b-lg bg-white border border-slate-400"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Thanh trạng thái & nút hành động bên dưới phiếu -->
+              <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3 pb-8">
+                <div class="text-xs sm:text-sm font-bold ${allChecked ? 'text-emerald-700' : 'text-slate-600'}">
+                  ${allChecked ? 'Em đã hoàn thành đủ 5/5 mục tự đánh giá!' : `Đã đánh giá: ${totalChecked}/5 mục`}
+                </div>
+                <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 w-full sm:w-auto">
+                  <button type="button" id="btn-eval-back-lounge" class="px-4 py-3 rounded-2xl bg-white border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <span class="w-4 h-4">${ICONS.arrowLeft}</span>
+                    <span>Phòng chờ</span>
+                  </button>
+                  <button type="button" id="btn-download-eval" class="btn-aviation text-white font-extrabold text-sm px-5 py-3 rounded-2xl flex items-center justify-center gap-2">
+                    <span class="w-4 h-4">${ICONS.download}</span>
+                    <span>Tải ảnh phiếu</span>
+                  </button>
+                  <button type="button" id="btn-eval-finish" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm px-5 py-3 rounded-2xl flex items-center justify-center gap-2 shadow-md transition">
+                    <span class="w-4 h-4">${ICONS.checkCircle}</span>
+                    <span>Hoàn thành</span>
+                  </button>
+                </div>
+              </div>
+            </main>
+          `;
+        }
+
+        // ---------- RENDER TỔNG & GẮN SỰ KIỆN ----------
+        render() {
+          const s = this.state.screen;
+          if (s === 'login') this.root.innerHTML = this.renderLogin();
+          else if (s === 'part1') this.root.innerHTML = this.renderPart1();
+          else if (s === 'part2') this.root.innerHTML = this.renderPart2();
+          else if (s === 'part3') this.root.innerHTML = this.renderPart3();
+          else if (s === 'result') this.root.innerHTML = this.renderResult();
+          else if (s === 'lounge') this.root.innerHTML = this.renderLounge();
+          else if (s === 'selfEval') this.root.innerHTML = this.renderSelfEval();
+
+          this.bindCommonEvents();
+          if (s === 'login') this.bindLoginEvents();
+          else if (s === 'part1') this.bindPart1Events();
+          else if (s === 'part2') this.bindPart2Events();
+          else if (s === 'part3') this.bindPart3Events();
+          else if (s === 'result') this.bindResultEvents();
+          else if (s === 'lounge') this.bindLoungeEvents();
+          else if (s === 'selfEval') this.bindSelfEvalEvents();
+        }
+
+        bindCommonEvents() {
+          const soundBtn = this.root.querySelector('#btn-toggle-sound');
+          if (soundBtn) {
+            soundBtn.addEventListener('click', () => {
+              const on = this.audio.toggle();
+              soundBtn.innerHTML = on ? ICONS.volumeOn : ICONS.volumeOff;
+              showToast(on ? 'Đã bật âm thanh' : 'Đã tắt âm thanh', 'info');
+            });
+          }
+          const backAdmin = this.root.querySelector('#btn-back-admin');
+          if (backAdmin && this.onExitAdmin) {
+            backAdmin.addEventListener('click', () => {
+              this.destroy();
+              this.onExitAdmin();
+            });
+          }
+        }
+
+        bindLoginEvents() {
+          const form = this.root.querySelector('#login-form');
+          if (!form) return;
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nameInput = this.root.querySelector('#input-student-name');
+            const classInput = this.root.querySelector('#input-student-class');
+            const name = nameInput ? nameInput.value.trim() : '';
+            if (!name) {
+              showToast('Em hãy nhập Họ và tên để làm thủ tục check-in nhé!', 'warning');
+              if (nameInput) nameInput.focus();
+              return;
+            }
+            this.state.studentName = name;
+            this.state.studentClass = classInput ? classInput.value.trim() : '';
+            this.audio.unlockAndStartBgm();
+            this.audio.play('airport');
+            this.state.screen = 'part1';
+            this.render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        bindPart1Events() {
+          this.root.querySelectorAll('[data-gate-id]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.state.selectedGateId = btn.getAttribute('data-gate-id');
+              this.audio.play('drop');
+              this.render();
+            });
+          });
+          const nv1Input = this.root.querySelector('#input-nv1-school');
+          if (nv1Input) {
+            nv1Input.addEventListener('input', (e) => {
+              this.state.nv1School = e.target.value;
+            });
+          }
+          const backBtn = this.root.querySelector('#btn-part1-back');
+          if (backBtn) {
+            backBtn.addEventListener('click', () => {
+              this.state.screen = 'login';
+              this.render();
+            });
+          }
+          const nextBtn = this.root.querySelector('#btn-part1-next');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+              if (!this.state.selectedGateId) {
+                showToast('Em hãy chọn 1 cửa khởi hành trước nhé!', 'warning');
+                return;
+              }
+              this.audio.play('airport');
+              this.state.screen = 'part2';
+              this.render();
+              this.startPart2Timer();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+        }
+
+        assignItem(itemId, zone) {
+          this.state.itemsStatus[itemId] = zone;
+          this.audio.play('drop');
+          this.render();
+          const dz = this.root.querySelector(zone === 'has' ? '#dropzone-has' : '#dropzone-need');
+          if (dz) {
+            dz.classList.add('suitcase-pop');
+            setTimeout(() => dz.classList.remove('suitcase-pop'), 300);
+          }
+        }
+
+        bindPart2Events() {
+          this.root.querySelectorAll('[data-unassign-id]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-unassign-id');
+              this.state.itemsStatus[id] = null;
+              this.audio.play('return');
+              this.render();
+            });
+          });
+
+          const resetBtn = this.root.querySelector('#btn-reset-suitcase');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              (this.config.items || []).forEach(it => { this.state.itemsStatus[it.id] = null; });
+              this.audio.play('return');
+              this.render();
+            });
+          }
+
+          const backBtn = this.root.querySelector('#btn-part2-back');
+          if (backBtn) {
+            backBtn.addEventListener('click', () => {
+              this.clearTimer();
+              this.state.screen = 'part1';
+              this.render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+          const nextBtn = this.root.querySelector('#btn-part2-next');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+              const counts = this.getCounts();
+              if (counts.left > 0) {
+                showToast(`Em hãy kéo đủ ${counts.left} thẻ còn lại vào ngăn vali nhé!`, 'warning');
+                return;
+              }
+              this.clearTimer();
+              this.audio.play('airport');
+              this.state.screen = 'part3';
+              this.render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+
+          const startDrag = (itemId, cardEl, startX, startY, isTouchMode = false) => {
+            this.audio.play('pickup');
+            const rect = cardEl.getBoundingClientRect();
+            const ghostWidth = Math.min(rect.width, 340);
+            const ghost = cardEl.cloneNode(true);
+            ghost.classList.add('drag-ghost');
+            ghost.style.width = `${ghostWidth}px`;
+            ghost.style.left = `${startX - ghostWidth / 2}px`;
+            ghost.style.top = `${startY - Math.min(rect.height / 2, 36)}px`;
+            document.body.appendChild(ghost);
+            cardEl.style.opacity = '0.35';
+
+            const dzHas = this.root.querySelector('#dropzone-has');
+            const dzNeed = this.root.querySelector('#dropzone-need');
+            let currentZone = null;
+            let lastX = startX;
+            let lastY = startY;
+            let cleaned = false;
+
+            const updateDropHighlight = (clientX, clientY) => {
+              ghost.style.left = `${clientX - ghost.offsetWidth / 2}px`;
+              ghost.style.top = `${clientY - Math.min(ghost.offsetHeight / 2, 36)}px`;
+
+              const hitZone = (el) => {
+                if (!el) return false;
+                const r = el.getBoundingClientRect();
+                return clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom;
+              };
+
+              if (dzHas) dzHas.classList.remove('dropzone-active-has');
+              if (dzNeed) dzNeed.classList.remove('dropzone-active-need');
+
+              if (hitZone(dzHas)) {
+                currentZone = 'has';
+                dzHas.classList.add('dropzone-active-has');
+              } else if (hitZone(dzNeed)) {
+                currentZone = 'need';
+                dzNeed.classList.add('dropzone-active-need');
+              } else {
+                currentZone = null;
+              }
+            };
+
+            const scrollTimer = setInterval(() => {
+              const edge = 88;
+              if (lastY < edge && window.scrollY > 0) {
+                window.scrollBy(0, -14);
+                updateDropHighlight(lastX, lastY);
+              } else if (lastY > window.innerHeight - edge) {
+                window.scrollBy(0, 14);
+                updateDropHighlight(lastX, lastY);
+              }
+            }, 24);
+
+            const onPointerMove = (ev) => {
+              lastX = ev.clientX;
+              lastY = ev.clientY;
+              updateDropHighlight(lastX, lastY);
+            };
+
+            const onTouchMove = (ev) => {
+              if (!ev.touches || !ev.touches[0]) return;
+              ev.preventDefault();
+              lastX = ev.touches[0].clientX;
+              lastY = ev.touches[0].clientY;
+              updateDropHighlight(lastX, lastY);
+            };
+
+            const onEnd = () => {
+              if (cleaned) return;
+              cleaned = true;
+              clearInterval(scrollTimer);
+              if (isTouchMode) {
+                window.removeEventListener('touchmove', onTouchMove);
+                window.removeEventListener('touchend', onEnd);
+                window.removeEventListener('touchcancel', onEnd);
+              } else {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onEnd);
+                window.removeEventListener('pointercancel', onEnd);
+              }
+              if (dzHas) dzHas.classList.remove('dropzone-active-has');
+              if (dzNeed) dzNeed.classList.remove('dropzone-active-need');
+              ghost.remove();
+              cardEl.style.opacity = '1';
+              if (currentZone) {
+                this.assignItem(itemId, currentZone);
+              }
+            };
+
+            if (isTouchMode) {
+              window.addEventListener('touchmove', onTouchMove, { passive: false });
+              window.addEventListener('touchend', onEnd);
+              window.addEventListener('touchcancel', onEnd);
+            } else {
+              window.addEventListener('pointermove', onPointerMove, { passive: true });
+              window.addEventListener('pointerup', onEnd);
+              window.addEventListener('pointercancel', onEnd);
+            }
+          };
+
+          this.root.querySelectorAll('[data-drag-handle]').forEach(handle => {
+            handle.addEventListener('pointerdown', (e) => {
+              if (e.button !== undefined && e.button !== 0) return;
+              e.preventDefault();
+              e.stopPropagation();
+              const id = handle.getAttribute('data-drag-handle');
+              const cardEl = handle.closest('[data-item-card]');
+              if (cardEl) startDrag(id, cardEl, e.clientX, e.clientY, false);
+            });
+          });
+
+          this.root.querySelectorAll('[data-item-card]').forEach(cardEl => {
+            cardEl.addEventListener('pointerdown', (e) => {
+              if (e.pointerType !== 'mouse') return;
+              if (e.button !== undefined && e.button !== 0) return;
+              if (e.target.closest('[data-drag-handle]')) return;
+              e.preventDefault();
+              const id = cardEl.getAttribute('data-item-card');
+              startDrag(id, cardEl, e.clientX, e.clientY, false);
+            });
+
+            cardEl.addEventListener('touchstart', (e) => {
+              if (e.target.closest('[data-drag-handle]')) return;
+              if (!e.touches || !e.touches[0]) return;
+              const touch0 = e.touches[0];
+              const startX = touch0.clientX;
+              const startY = touch0.clientY;
+              const id = cardEl.getAttribute('data-item-card');
+              let holdTimer = null;
+
+              const cancelHold = () => {
+                if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+                cardEl.removeEventListener('touchmove', onCheckScroll);
+                cardEl.removeEventListener('touchend', cancelHold);
+                cardEl.removeEventListener('touchcancel', cancelHold);
+              };
+
+              const onCheckScroll = (ev) => {
+                if (!ev.touches || !ev.touches[0]) return;
+                const dx = Math.abs(ev.touches[0].clientX - startX);
+                const dy = Math.abs(ev.touches[0].clientY - startY);
+                if (dx > 10 || dy > 10) cancelHold();
+              };
+
+              holdTimer = setTimeout(() => {
+                cancelHold();
+                if (navigator.vibrate) { try { navigator.vibrate(25); } catch (err) {} }
+                startDrag(id, cardEl, startX, startY, true);
+              }, 150);
+
+              cardEl.addEventListener('touchmove', onCheckScroll, { passive: true });
+              cardEl.addEventListener('touchend', cancelHold);
+              cardEl.addEventListener('touchcancel', cancelHold);
+            }, { passive: true });
+          });
+        }
+
+        bindPart3Events() {
+          this.root.querySelectorAll('[data-companion]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              this.state.companionChoice = btn.getAttribute('data-companion');
+              this.audio.play('drop');
+              this.render();
+            });
+          });
+          const qInput = this.root.querySelector('#input-consult-q');
+          if (qInput) {
+            qInput.addEventListener('input', (e) => {
+              this.state.consultQuestion = e.target.value;
+            });
+          }
+          const backBtn = this.root.querySelector('#btn-part3-back');
+          if (backBtn) {
+            backBtn.addEventListener('click', () => {
+              this.state.screen = 'part2';
+              this.render();
+            });
+          }
+          const finishBtn = this.root.querySelector('#btn-part3-finish');
+          if (finishBtn) {
+            finishBtn.addEventListener('click', async () => {
+              if (!this.state.companionChoice) {
+                showToast('Em hãy chọn 1 trong 2 trạng thái đồng hành nhé!', 'warning');
+                return;
+              }
+              const hasSheetUrl = !!this.config.sheet?.webhookUrl;
+              const shouldAutoSend = !!(hasSheetUrl && this.config.sheet?.autoSend === true);
+              this.state.completedAt = new Date().toLocaleString('vi-VN');
+              this.state.screen = 'result';
+              this.state.uploadStatus = !hasSheetUrl ? 'unconfigured' : (shouldAutoSend ? 'capturing' : 'idle');
+              this.render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+
+              if (this.state.companionChoice === 'ready') {
+                this.audio.play('ready');
+                this.launchConfetti();
+              } else {
+                this.audio.play('pending');
+              }
+
+              const record = this.buildSubmissionPayload('');
+              if (this.onCompleteTicket) {
+                try { this.onCompleteTicket(record); } catch (e) {}
+              }
+
+              await this.captureAndMaybeSend(shouldAutoSend);
+            });
+          }
+        }
+
+        launchConfetti() {
+          const layer = this.root.querySelector('#confetti-layer');
+          if (!layer) return;
+          const colors = ['#10b981', '#0ea5e9', '#f59e0b', '#6366f1', '#f43f5e'];
+          for (let i = 0; i < 34; i++) {
+            const p = document.createElement('div');
+            p.className = 'confetti-piece';
+            p.style.left = `${Math.random() * 100}%`;
+            p.style.backgroundColor = colors[i % colors.length];
+            p.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+            p.style.animationDelay = `${Math.random() * 0.45}s`;
+            layer.appendChild(p);
+            setTimeout(() => p.remove(), 3800);
+          }
+        }
+
+        buildSubmissionPayload(imageDataUrl) {
+          const gate = this.getSelectedGate();
+          const items = this.config.items || [];
+          const hasItems = items.filter(it => this.state.itemsStatus[it.id] === 'has').map(it => it.title);
+          const needItems = items.filter(it => this.state.itemsStatus[it.id] === 'need').map(it => it.title);
+          return {
+            gameId: this.config.id,
+            timestamp: this.state.completedAt || new Date().toLocaleString('vi-VN'),
+            studentName: this.state.studentName,
+            studentClass: this.state.studentClass || this.config.className || '',
+            flightCode: this.config.flightCode,
+            gateCode: gate ? gate.code : '',
+            gateName: gate ? gate.title : '',
+            nv1School: this.state.nv1School.trim(),
+            status: this.state.companionChoice === 'ready' ? 'READY' : 'PENDING',
+            hasItems,
+            needItems,
+            consultQuestion: this.state.consultQuestion.trim(),
+            ticketImageBase64: imageDataUrl || ''
+          };
+        }
+
+        async captureTicketImage() {
+          const el = this.root.querySelector('#boardingPassCapture');
+          if (!el || typeof window.html2canvas !== 'function') return null;
+          try {
+            if (document.fonts && document.fonts.ready) {
+              await document.fonts.ready;
+            }
+            const canvas = await window.html2canvas(el, {
+              scale: 1.5,
+              backgroundColor: '#ffffff',
+              useCORS: true,
+              allowTaint: false,
+              logging: false,
+              onclone: (clonedDoc) => {
+                const stamp = clonedDoc.querySelector('.stamp-badge');
+                if (stamp) {
+                  stamp.style.animation = 'none';
+                  stamp.style.opacity = '1';
+                  stamp.style.transform = 'rotate(-6deg) scale(1)';
+                }
+                const cap = clonedDoc.querySelector('#boardingPassCapture');
+                if (cap) {
+                  cap.style.boxShadow = 'none';
+                  cap.style.transform = 'none';
+                }
+              }
+            });
+            return canvas.toDataURL('image/jpeg', 0.85);
+          } catch (err) {
+            return null;
+          }
+        }
+
+        updateUploadStatusUI() {
+          const box = this.root.querySelector('#upload-status-box');
+          const statusLabel = this.state.companionChoice === 'ready' ? 'READY' : 'PENDING';
+          if (box) {
+            if (this.state.uploadStatus === 'capturing' || this.state.uploadStatus === 'sending') {
+              box.innerHTML = `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs sm:text-sm font-semibold">
+                <span class="w-3.5 h-3.5 border-2 border-sky-600 border-t-transparent rounded-full animate-spin"></span>
+                <span>${this.state.uploadStatus === 'capturing' ? `Đang tạo hình ảnh vé ${statusLabel}...` : `Đang lưu hình ảnh vé ${statusLabel} vào Google Sheet...`}</span>
+              </div>`;
+            } else if (this.state.uploadStatus === 'success') {
+              box.innerHTML = `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold">
+                <span class="w-4 h-4">${ICONS.checkCircle}</span>
+                <span>Đã lưu hình ảnh vé <strong>${statusLabel}</strong> vào Google Sheet thành công!</span>
+              </div>`;
+            } else if (this.state.uploadStatus === 'error') {
+              box.innerHTML = `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold">
+                <span>${escapeHtml(this.state.uploadMessage || 'Không lưu được vào Google Sheet.')}</span>
+              </div>`;
+            } else if (this.state.uploadStatus === 'idle' && this.config.sheet?.webhookUrl) {
+              box.innerHTML = `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-semibold">
+                <span class="w-4 h-4 shrink-0">${ICONS.upload}</span>
+                <span>Nhấn nút <strong>“Lưu vào Google Sheet”</strong> bên dưới để nộp hình ảnh <strong>vé ${statusLabel}</strong> của em.</span>
+              </div>`;
+            } else if (this.state.uploadStatus === 'unconfigured') {
+              box.innerHTML = `<div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-medium">
+                <span>Giáo viên chưa liên kết link Google Sheet. Em có thể tải ảnh vé <strong>${statusLabel}</strong> trực tiếp!</span>
+              </div>`;
+            }
+          }
+
+          // Hiển thị nút Xác nhận bước vào phòng chờ khi đã lưu thành công vào Google Sheet
+          const loungeWrap = this.root.querySelector('#enter-lounge-wrap');
+          if (loungeWrap) {
+            if (this.state.uploadStatus === 'success') {
+              loungeWrap.classList.remove('hidden');
+            } else {
+              loungeWrap.classList.add('hidden');
+            }
+          }
+
+          const saveBtn = this.root.querySelector('#btn-resend-sheet');
+          if (saveBtn) {
+            const labelEl = saveBtn.querySelector('#save-sheet-btn-label');
+            if (this.state.uploadStatus === 'capturing' || this.state.uploadStatus === 'sending') {
+              saveBtn.disabled = true;
+              saveBtn.classList.add('opacity-70', 'cursor-not-allowed');
+              if (labelEl) labelEl.textContent = `Đang lưu ảnh vé ${statusLabel}...`;
+            } else {
+              saveBtn.disabled = false;
+              saveBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+              if (labelEl) {
+                labelEl.textContent = this.state.uploadStatus === 'success'
+                  ? `Đã lưu vé ${statusLabel} (Bấm để lưu lại)`
+                  : `Lưu vào Google Sheet (Vé ${statusLabel})`;
+              }
+            }
+          }
+        }
+
+        async captureAndMaybeSend(shouldSend) {
+          if (!this.config.sheet?.webhookUrl) {
+            this.state.uploadStatus = 'unconfigured';
+            this.updateUploadStatusUI();
+            await new Promise(r => setTimeout(r, 520));
+            if (!this.state.ticketImgDataUrl) {
+              this.state.ticketImgDataUrl = await this.captureTicketImage();
+            }
+            return;
+          }
+
+          if (!shouldSend) {
+            this.state.uploadStatus = 'idle';
+            this.updateUploadStatusUI();
+            await new Promise(r => setTimeout(r, 520));
+            if (!this.state.ticketImgDataUrl) {
+              this.state.ticketImgDataUrl = await this.captureTicketImage();
+            }
+            return;
+          }
+
+          const statusLabel = this.state.companionChoice === 'ready' ? 'READY' : 'PENDING';
+          this.state.uploadStatus = 'capturing';
+          this.updateUploadStatusUI();
+
+          await new Promise(r => setTimeout(r, 650));
+          const dataUrl = await this.captureTicketImage();
+          this.state.ticketImgDataUrl = dataUrl;
+
+          if (!dataUrl) {
+            this.state.uploadStatus = 'error';
+            this.state.uploadMessage = 'Không tạo được ảnh vé. Em hãy bấm tải ảnh PNG về máy hoặc thử lại.';
+            this.updateUploadStatusUI();
+            return;
+          }
+
+          this.state.uploadStatus = 'sending';
+          this.updateUploadStatusUI();
+
+          try {
+            const payload = this.buildSubmissionPayload(dataUrl);
+            await fetch(this.config.sheet.webhookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+            this.state.uploadStatus = 'success';
+            showToast(`Đã lưu hình ảnh vé ${statusLabel} lên Google Sheet! Nhấn nút để vào phòng chờ.`, 'success');
+          } catch (err) {
+            this.state.uploadStatus = 'error';
+            this.state.uploadMessage = 'Lỗi mạng khi lưu vào Google Sheet. Em hãy thử lại hoặc tải ảnh vé về máy.';
+            showToast(this.state.uploadMessage, 'error');
+          }
+          this.updateUploadStatusUI();
+        }
+
+        bindResultEvents() {
+          const enterLoungeBtn = this.root.querySelector('#btn-enter-lounge');
+          if (enterLoungeBtn) {
+            enterLoungeBtn.addEventListener('click', () => {
+              this.audio.play('airport');
+              this.state.screen = 'lounge';
+              this.render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+
+          const dlBtn = this.root.querySelector('#btn-download-ticket');
+          if (dlBtn) {
+            dlBtn.addEventListener('click', async () => {
+              dlBtn.disabled = true;
+              const dataUrl = this.state.ticketImgDataUrl || await this.captureTicketImage();
+              if (dataUrl) {
+                this.state.ticketImgDataUrl = dataUrl;
+                const statusLabel = this.state.companionChoice === 'ready' ? 'READY' : 'PENDING';
+                if (this.config.sheet?.allowDownload !== false) {
+                  const a = document.createElement('a');
+                  const safeName = (this.state.studentName || 'HocSinh').replace(/[^a-zA-Z0-9\u00C0-\u024F\u1EA0-\u1EF9]/g, '_');
+                  a.href = dataUrl;
+                  a.download = `Ve_${this.config.flightCode}_${statusLabel}_${safeName}.jpg`;
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  showToast(`Đã tạo file & tải ảnh vé ${statusLabel} về máy!`, 'success');
+                }
+              } else {
+                showToast('Không thể chụp ảnh vé trên trình duyệt này.', 'error');
+              }
+              dlBtn.disabled = false;
+            });
+          }
+
+          const resendBtn = this.root.querySelector('#btn-resend-sheet');
+          if (resendBtn) {
+            resendBtn.addEventListener('click', async () => {
+              if (this.state.uploadStatus === 'capturing' || this.state.uploadStatus === 'sending') return;
+              if (!this.config.sheet?.webhookUrl) {
+                showToast('Chưa gắn link Google Sheet.', 'warning');
+                return;
+              }
+              await this.captureAndMaybeSend(true);
+            });
+          }
+
+          const againBtn = this.root.querySelector('#btn-play-again');
+          if (againBtn) {
+            againBtn.addEventListener('click', () => {
+              this.resetState();
+              this.render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+
+          const dispatchBtn = this.root.querySelector('#btn-open-dispatch-board');
+          if (dispatchBtn && this.onExitAdmin) {
+            dispatchBtn.addEventListener('click', () => {
+              this.destroy();
+              this.onExitAdmin('analytics');
+            });
+          }
+        }
+
+        bindLoungeEvents() {
+          const nextBtn = this.root.querySelector('#btn-lounge-next');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+              this.audio.play('airport');
+              this.state.screen = 'selfEval';
+              this.render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+        }
+
+        bindSelfEvalEvents() {
+          this.root.querySelectorAll('[data-eval-id]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = btn.getAttribute('data-eval-id');
+              const level = btn.getAttribute('data-eval-level');
+              this.state.selfEval[id] = level;
+              this.audio.play('drop');
+              this.render();
+            });
+          });
+
+          const backBtn = this.root.querySelector('#btn-eval-back-lounge');
+          if (backBtn) {
+            backBtn.addEventListener('click', () => {
+              this.state.screen = 'lounge';
+              this.render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          }
+
+          const dlBtn = this.root.querySelector('#btn-download-eval');
+          if (dlBtn) {
+            dlBtn.addEventListener('click', async () => {
+              const el = this.root.querySelector('#selfEvalCapture');
+              if (!el || typeof window.html2canvas !== 'function') {
+                showToast('Không thể chụp ảnh phiếu trên trình duyệt này.', 'error');
+                return;
+              }
+              dlBtn.disabled = true;
+              try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                const canvas = await window.html2canvas(el, {
+                  scale: 1.6,
+                  backgroundColor: '#e0f2fe',
+                  useCORS: true,
+                  logging: false
+                });
+                const a = document.createElement('a');
+                const safeName = (this.state.studentName || 'HocSinh').replace(/[^a-zA-Z0-9\u00C0-\u024F\u1EA0-\u1EF9]/g, '_');
+                a.href = canvas.toDataURL('image/png');
+                a.download = `Phieu_Tu_Danh_Gia_${this.config.flightCode}_${safeName}.png`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                showToast('Đã tải ảnh Phiếu tự đánh giá về máy!', 'success');
+              } catch (e) {
+                showToast('Không thể tạo ảnh phiếu.', 'error');
+              }
+              dlBtn.disabled = false;
+            });
+          }
+
+          const finishBtn = this.root.querySelector('#btn-eval-finish');
+          if (finishBtn) {
+            finishBtn.addEventListener('click', () => {
+              const checked = SELF_EVAL_ITEMS.filter(it => !!this.state.selfEval[it.id]).length;
+              if (checked < SELF_EVAL_ITEMS.length) {
+                showToast(`Em hãy tick chọn đủ ${SELF_EVAL_ITEMS.length - checked} mục còn lại trước khi hoàn thành nhé!`, 'warning');
+                return;
+              }
+              this.audio.play('ready');
+              showToast('Chúc mừng em đã hoàn thành xuất sắc Phiếu tự đánh giá cá nhân!', 'success');
+            });
+          }
+        }
+      }
+
+      window.FUTURE_CHECKIN_ENGINE = {
+        FutureCheckInGame,
+        ICONS,
+        escapeHtml,
+        showToast
+      };
+
+      if (window.__STUDENT_CONFIG__) {
+        window.addEventListener('DOMContentLoaded', () => {
+          const root = document.getElementById('student-app-root');
+          const game = new FutureCheckInGame(root, window.__STUDENT_CONFIG__, { isStandalone: true });
+          game.start();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
